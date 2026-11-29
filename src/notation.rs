@@ -23,11 +23,11 @@
 //! is the plugin's own; OxiGuitar sees only the score it hands back.
 
 use oxiguitar_plugin::score::BeatKind;
+use oxiguitar_plugin::score::{Bar, Beat, MasterBar, Note, Score, Voice};
 use oxiguitar_plugin::score::{
     BeatEffects, Clef, Duration, Dynamic, KeyMode, KeySignature, NoteEffects, NotePlace, NoteValue,
     Pitch, Ratio, TimeSignature, Tuplet,
 };
-use oxiguitar_plugin::score2::{Bar2, Beat2, MasterBar2, Note2, Score2, Voice2};
 
 /// The most bars one read gives.
 pub const MAX_READ: usize = 64;
@@ -189,7 +189,7 @@ pub fn length(d: &Duration) -> f64 {
 
 /// A note as text, on a staff with `strings` strings (0 for none) of a
 /// drum track or not.
-fn note_text(n: &Note2, drums: bool) -> String {
+fn note_text(n: &Note, drums: bool) -> String {
     let tie = if n.tie { "~" } else { "" };
     match n.place {
         NotePlace::Pitched(Pitch(p)) if drums => format!("{tie}k{p}"),
@@ -200,7 +200,7 @@ fn note_text(n: &Note2, drums: bool) -> String {
 }
 
 /// A beat as text.
-pub fn beat_text(b: &Beat2, drums: bool) -> String {
+pub fn beat_text(b: &Beat, drums: bool) -> String {
     let d = duration_code(&b.duration);
     let grace = if b.grace.is_some() { "g" } else { "" };
     let what = match b.kind {
@@ -225,7 +225,7 @@ pub fn beat_text(b: &Beat2, drums: bool) -> String {
 }
 
 /// A voice's beats as one bar's text.
-pub fn voice_text(v: &Voice2, drums: bool) -> String {
+pub fn voice_text(v: &Voice, drums: bool) -> String {
     if v.beats.is_empty() {
         return "(empty)".to_owned();
     }
@@ -320,7 +320,7 @@ pub fn program_name(p: u8) -> &'static str {
 
 /// The score in a few lines: its information, tracks, bars and where time,
 /// key, tempo and sections change.
-pub fn overview(score: &Score2) -> String {
+pub fn overview(score: &Score) -> String {
     let mut out = String::new();
     let i = &score.info;
     for (what, v) in [
@@ -373,7 +373,7 @@ pub fn overview(score: &Score2) -> String {
         out.push_str(".\n");
     }
     let mut changes: Vec<String> = Vec::new();
-    let mut last: Option<&MasterBar2> = None;
+    let mut last: Option<&MasterBar> = None;
     for (n, m) in score.master_bars.iter().enumerate() {
         let mut parts = Vec::new();
         if last.is_none_or(|l| l.time_signature != m.time_signature) {
@@ -413,7 +413,7 @@ pub fn overview(score: &Score2) -> String {
 /// Bars `from` to `to` (from 1, both included) of a track's staff (from 1),
 /// every voice that has beats, as text.
 pub fn read_bars(
-    score: &Score2,
+    score: &Score,
     track: usize,
     staff: usize,
     from: usize,
@@ -453,7 +453,7 @@ pub fn read_bars(
             m.time_signature.numerator, m.time_signature.denominator
         ));
         let bar = &s.bars[n - 1];
-        let voices: Vec<(usize, &Voice2)> = bar
+        let voices: Vec<(usize, &Voice)> = bar
             .voices
             .iter()
             .enumerate()
@@ -599,7 +599,7 @@ pub struct Written {
 /// and adds bars at the end of the score for those past it. Nothing
 /// changes when any bar can't be read: the error names it.
 pub fn write_bars(
-    score: &mut Score2,
+    score: &mut Score,
     track: usize,
     staff: usize,
     voice: usize,
@@ -693,7 +693,7 @@ pub fn write_bars(
                     }
                     used.push(string);
                 }
-                out_notes.push(Note2 {
+                out_notes.push(Note {
                     place,
                     tie,
                     dynamic: Dynamic::MF,
@@ -701,10 +701,11 @@ pub fn write_bars(
                         dead,
                         ..NoteEffects::default()
                     },
-                    ext: Vec::new(),
+                    spelling: None,
+                    plugins: Default::default(),
                 });
             }
-            made.push(Beat2 {
+            made.push(Beat {
                 kind: if out_notes.is_empty() {
                     BeatKind::Rest
                 } else {
@@ -716,7 +717,7 @@ pub fn write_bars(
                 effects: BeatEffects::default(),
                 chord: None,
                 text: String::new(),
-                ext: Vec::new(),
+                ..Beat::default()
             });
         }
         parsed.push(made);
@@ -737,7 +738,7 @@ pub fn write_bars(
             .filter(|b| b.grace.is_none())
             .map(|b| length(&b.duration))
             .sum();
-        if !beats.is_empty() && !m.free_time() && (have - wanted).abs() > 1e-9 {
+        if !beats.is_empty() && !m.free_time && (have - wanted).abs() > 1e-9 {
             written.uneven.push(format!(
                 "bar {n} holds {} of a whole note, its {}/{} needs {}",
                 round(have),
@@ -748,7 +749,7 @@ pub fn write_bars(
         }
         let bar = &mut score.tracks[track - 1].staves[staff - 1].bars[n - 1];
         while bar.voices.len() < voice {
-            bar.voices.push(Voice2::default());
+            bar.voices.push(Voice::default());
         }
         bar.voices[voice - 1].beats = beats;
         written.bars += 1;
@@ -763,9 +764,9 @@ fn round(v: f64) -> String {
 
 /// Adds a bar at the end of the score, in the last bar's time, key and
 /// feel, an empty voice on every staff in its last bar's clef.
-pub fn add_bar(score: &mut Score2) {
+pub fn add_bar(score: &mut Score) {
     let last = score.master_bars.last().cloned();
-    score.master_bars.push(MasterBar2 {
+    score.master_bars.push(MasterBar {
         time_signature: last.as_ref().map_or(
             TimeSignature {
                 numerator: 4,
@@ -792,7 +793,7 @@ pub fn add_bar(score: &mut Score2) {
             }),
         tempo_changes: Vec::new(),
         directions: Vec::new(),
-        ext: Vec::new(),
+        ..MasterBar::default()
     });
     for t in &mut score.tracks {
         for s in &mut t.staves {
@@ -803,11 +804,11 @@ pub fn add_bar(score: &mut Score2) {
 }
 
 /// A bar with one empty voice.
-pub fn empty_bar(clef: Clef) -> Bar2 {
-    Bar2 {
+pub fn empty_bar(clef: Clef) -> Bar {
+    Bar {
         clef,
-        voices: vec![Voice2::default()],
-        ext: Vec::new(),
+        voices: vec![Voice::default()],
+        ..Bar::default()
     }
 }
 
@@ -825,36 +826,36 @@ pub fn tempo_at_start(bpm: f64) -> oxiguitar_plugin::score::TempoChange {
 mod tests {
     use super::*;
     use oxiguitar_plugin::score::{Instrument, Mix};
-    use oxiguitar_plugin::score2::{Staff2, Track2};
+    use oxiguitar_plugin::score::{Staff, Track};
 
-    fn song() -> Score2 {
-        let mut s = Score2 {
+    fn song() -> Score {
+        let mut s = Score {
             initial_tempo: 100.0,
-            ..Score2::default()
+            ..Score::default()
         };
         s.info.title = "Song".into();
-        s.tracks.push(Track2 {
+        s.tracks.push(Track {
             name: "Lead".into(),
             instrument: Instrument {
                 midi_program: 29,
                 percussion: false,
             },
             mix: Mix::default(),
-            staves: vec![Staff2 {
+            staves: vec![Staff {
                 tuning: [64, 59, 55, 50, 45, 40].map(Pitch).to_vec(),
                 fret_count: 24,
-                ..Staff2::default()
+                ..Staff::default()
             }],
-            ..Track2::default()
+            ..Track::default()
         });
-        s.tracks.push(Track2 {
+        s.tracks.push(Track {
             name: "Drums".into(),
             instrument: Instrument {
                 midi_program: 0,
                 percussion: true,
             },
-            staves: vec![Staff2::default()],
-            ..Track2::default()
+            staves: vec![Staff::default()],
+            ..Track::default()
         });
         add_bar(&mut s);
         s
