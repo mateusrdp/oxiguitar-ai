@@ -14,9 +14,9 @@
 
 use oxiguitar_plugin::api::event::Position;
 use oxiguitar_plugin::score::{Color, Instrument, Marker, Mix, Pitch, TimeSignature};
-use oxiguitar_plugin::score2::{Score2, Staff2, Track2};
+use oxiguitar_plugin::score::{Score, Staff, Track};
 use oxiguitar_plugin::serde_json::{self, Map, Value, json};
-use oxiguitar_plugin::{Host, Selection2, ToolEntry};
+use oxiguitar_plugin::{Host, Selection, ToolEntry};
 
 use crate::notation;
 use crate::skills::{self, Skill};
@@ -24,13 +24,13 @@ use crate::skills::{self, Skill};
 /// What the tools reach of OxiGuitar: the host, or a fake in tests.
 pub trait Editor {
     /// The open score and its revision.
-    fn score(&self) -> Result<Option<(u64, Score2)>, String>;
+    fn score(&self) -> Result<Option<(u64, Score)>, String>;
     /// Hands back the score changed, as one change named `name`.
-    fn apply(&self, revision: u64, name: &str, score: Score2) -> Result<(), String>;
+    fn apply(&self, revision: u64, name: &str, score: Score) -> Result<(), String>;
     /// The caret or the selection.
-    fn selection(&self) -> Result<Option<Selection2>, String>;
+    fn selection(&self) -> Result<Option<Selection>, String>;
     /// Moves the caret or the selection.
-    fn select(&self, selection: Selection2) -> Result<(), String>;
+    fn select(&self, selection: Selection) -> Result<(), String>;
     /// Every tool there is.
     fn tools(&self) -> Result<Vec<ToolEntry>, String>;
     /// Runs one.
@@ -42,16 +42,16 @@ pub trait Editor {
 }
 
 impl Editor for Host {
-    fn score(&self) -> Result<Option<(u64, Score2)>, String> {
-        self.score2().map_err(|e| e.message)
+    fn score(&self) -> Result<Option<(u64, Score)>, String> {
+        Host::score(self).map_err(|e| e.message)
     }
-    fn apply(&self, revision: u64, name: &str, score: Score2) -> Result<(), String> {
+    fn apply(&self, revision: u64, name: &str, score: Score) -> Result<(), String> {
         Host::apply(self, revision, name, score).map_err(|e| e.message)
     }
-    fn selection(&self) -> Result<Option<Selection2>, String> {
+    fn selection(&self) -> Result<Option<Selection>, String> {
         Host::selection(self).map_err(|e| e.message)
     }
-    fn select(&self, selection: Selection2) -> Result<(), String> {
+    fn select(&self, selection: Selection) -> Result<(), String> {
         Host::select(self, selection).map_err(|e| e.message)
     }
     fn tools(&self) -> Result<Vec<ToolEntry>, String> {
@@ -187,7 +187,7 @@ Your changes are kept as one change the user can undo with Edit, Undo. Say brief
 pub struct Workspace<'a> {
     editor: &'a dyn Editor,
     skills: Vec<Skill>,
-    copy: Option<(u64, Score2)>,
+    copy: Option<(u64, Score)>,
     dirty: bool,
     changes: Vec<String>,
 }
@@ -210,7 +210,7 @@ impl<'a> Workspace<'a> {
         self
     }
 
-    fn score(&mut self) -> Result<&mut Score2, String> {
+    fn score(&mut self) -> Result<&mut Score, String> {
         if self.copy.is_none() {
             self.copy = self.editor.score()?;
         }
@@ -344,7 +344,7 @@ impl<'a> Workspace<'a> {
             "get_selection" => Ok(describe_selection(self.editor.selection()?)),
             "select" => {
                 let n = |k| number(args, k).map(|v| u32::try_from(v - 1).unwrap_or(u32::MAX));
-                let selection = Selection2::Bars {
+                let selection = Selection::Bars {
                     first_track: n("first_track")?,
                     last_track: n("last_track")?,
                     first_bar: n("first_bar")?,
@@ -477,7 +477,7 @@ impl<'a> Workspace<'a> {
         ];
         let colour = colours[score.tracks.len() % colours.len()];
         let bars = score.master_bars.len();
-        score.tracks.push(Track2 {
+        score.tracks.push(Track {
             name: name.clone(),
             short_name: name.chars().take(4).collect(),
             color: colour,
@@ -486,7 +486,7 @@ impl<'a> Workspace<'a> {
                 percussion: drums,
             },
             mix,
-            staves: vec![Staff2 {
+            staves: vec![Staff {
                 tuning,
                 capo: 0,
                 fret_count: if stringed { 24 } else { 0 },
@@ -494,9 +494,8 @@ impl<'a> Workspace<'a> {
                 show_standard: true,
                 show_tablature: stringed || drums,
                 bars: (0..bars).map(|_| notation::empty_bar(clef)).collect(),
-                ext: Vec::new(),
             }],
-            ..Track2::default()
+            ..Track::default()
         });
         let n = score.tracks.len();
         self.changed(format!("track {n} added"));
@@ -611,7 +610,7 @@ impl<'a> Workspace<'a> {
     }
 }
 
-fn score_markers(bars: &[oxiguitar_plugin::score2::MasterBar2]) -> usize {
+fn score_markers(bars: &[oxiguitar_plugin::score::MasterBar]) -> usize {
     bars.iter().filter(|m| m.marker.is_some()).count()
 }
 
@@ -630,12 +629,12 @@ fn next_letter(count: usize) -> String {
 }
 
 /// The selection, in words for the model (counting from 1).
-pub fn describe_selection(selection: Option<Selection2>) -> String {
+pub fn describe_selection(selection: Option<Selection>) -> String {
     let n = |v: u32| v.saturating_add(1);
     let pos = |p: Position| format!("bar {}, beat {}", n(p.bar), n(p.beat));
     match selection {
         None => "No score is open.".to_owned(),
-        Some(Selection2::Caret {
+        Some(Selection::Caret {
             track,
             staff,
             voice,
@@ -655,7 +654,7 @@ pub fn describe_selection(selection: Option<Selection2>) -> String {
                 String::new()
             }
         ),
-        Some(Selection2::Beats {
+        Some(Selection::Beats {
             track,
             staff,
             voice,
@@ -669,7 +668,7 @@ pub fn describe_selection(selection: Option<Selection2>) -> String {
             pos(from),
             pos(to)
         ),
-        Some(Selection2::Bars {
+        Some(Selection::Bars {
             first_track,
             last_track,
             first_bar,
@@ -721,7 +720,7 @@ pub(crate) mod tests {
     /// A fake OxiGuitar: a score, what it was asked.
     #[derive(Default)]
     pub(crate) struct Fake {
-        pub(crate) score: Mutex<Option<(u64, Score2)>>,
+        pub(crate) score: Mutex<Option<(u64, Score)>>,
         pub(crate) asked: Mutex<Vec<String>>,
         /// The folders its skills are in.
         pub(crate) skill_dirs: Mutex<Vec<std::path::PathBuf>>,
@@ -729,22 +728,22 @@ pub(crate) mod tests {
 
     impl Fake {
         pub(crate) fn with_song() -> Fake {
-            let mut s = Score2 {
+            let mut s = Score {
                 initial_tempo: 120.0,
-                ..Score2::default()
+                ..Score::default()
             };
-            s.tracks.push(Track2 {
+            s.tracks.push(Track {
                 name: "Lead".into(),
                 instrument: Instrument {
                     midi_program: 29,
                     percussion: false,
                 },
-                staves: vec![Staff2 {
+                staves: vec![Staff {
                     tuning: [64, 59, 55, 50, 45, 40].map(Pitch).to_vec(),
                     fret_count: 24,
-                    ..Staff2::default()
+                    ..Staff::default()
                 }],
-                ..Track2::default()
+                ..Track::default()
             });
             notation::add_bar(&mut s);
             notation::add_bar(&mut s);
@@ -763,10 +762,10 @@ pub(crate) mod tests {
         fn skill_folders(&self) -> Vec<std::path::PathBuf> {
             self.skill_dirs.lock().unwrap().clone()
         }
-        fn score(&self) -> Result<Option<(u64, Score2)>, String> {
+        fn score(&self) -> Result<Option<(u64, Score)>, String> {
             Ok(self.score.lock().unwrap().clone())
         }
-        fn apply(&self, revision: u64, name: &str, score: Score2) -> Result<(), String> {
+        fn apply(&self, revision: u64, name: &str, score: Score) -> Result<(), String> {
             let mut s = self.score.lock().unwrap();
             if s.as_ref().map(|(r, _)| *r) != Some(revision) {
                 return Err("late".into());
@@ -775,8 +774,8 @@ pub(crate) mod tests {
             self.heard(format!("apply {name}"));
             Ok(())
         }
-        fn selection(&self) -> Result<Option<Selection2>, String> {
-            Ok(Some(Selection2::Caret {
+        fn selection(&self) -> Result<Option<Selection>, String> {
+            Ok(Some(Selection::Caret {
                 track: 0,
                 staff: 0,
                 voice: 0,
@@ -785,7 +784,7 @@ pub(crate) mod tests {
                 string: 3,
             }))
         }
-        fn select(&self, selection: Selection2) -> Result<(), String> {
+        fn select(&self, selection: Selection) -> Result<(), String> {
             self.heard(format!("select {selection:?}"));
             Ok(())
         }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
-//! OxiGuitar's AI plugin (plugin interface 1.16; mateusrdp/oxiguitar#227,
+//! OxiGuitar's AI plugin (mateusrdp/oxiguitar#227,
 //! #346, docs/design.md): a chat with a language model in a panel of its own, on
 //! this computer (llama.cpp, Ollama, LM Studio) or hosted (OpenAI,
 //! Anthropic, Google, OpenRouter, any server speaking OpenAI's chat
@@ -50,7 +50,7 @@ pub struct AiPlugin {
 
 /// The tool AI Settings… opens the window.
 impl Tool for ui::settings_window::SettingsWindow {
-    fn run(&self) -> Result<String, Error> {
+    fn run(&self, _options: Option<&oxiguitar_plugin::serde_json::Value>) -> Result<String, Error> {
         self.open()?;
         Ok(String::new())
     }
