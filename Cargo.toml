@@ -25,6 +25,10 @@ oxp = []
 # Now at v0.25.0 (plugin interface 3.0, mateusrdp/oxiguitar#358).
 oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.25.0" }
 serde = { version = "1", features = ["derive"] }
+# The local time each message of the chat shows: the standard library has
+# no time zones, and jiff reads the system's (chrono is flagged unmaintained
+# by RustSec, RUSTSEC-2026-0543, which cargo-deny fails on).
+jiff = "0.2"
 # HTTP to the model's server (the OpenAI chat completions protocol). Pure
 # Rust but for TLS's cryptography: rustls with ring, the mature provider
 # (the pure-Rust ones are experimental), and Mozilla's root certificates
