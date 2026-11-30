@@ -12,11 +12,15 @@
 
 ## Ask
 
-Open the **AI** tab on the right, type in the box at the bottom and click **Send**. Ask about the song, or for a change: "write a bass line for bars 1 to 8", "fit every bar to its time signature", "transpose the whole song down a whole step".
+Open the **AI** tab on the right, type in the box at the bottom and press **Enter**, or click the paper plane beside the box. Ask about the song, or for a change: "write a bass line for bars 1 to 8", "fit every bar to its time signature", "transpose the whole song down a whole step".
 
-![The AI tab: a short hint about what to ask, the server in use, the question box and the Send button](images/ai-tab.png)
+![The AI tab: a question in blue on the left, the model's answer in green on the right, each with its time, and a new question in the box at the bottom with the send and clear buttons beside it](images/ai-tab.png)
 
-**New Chat** starts over. Everything the model changes in one answer is a single step called "AI: …", so **Edit → Undo** takes it all back.
+The conversation fills the tab. What you wrote is blue, on the left; what the model says is green, on the right, with the tools it used in smaller type and problems in red. Each message shows the time it was written. You can select any text in it and copy it with **Ctrl + C** or the right-click menu.
+
+The box starts one line tall and grows as you type, up to a third of the tab. **Shift + Enter** starts a new line. To make it taller, drag the thin line just above it.
+
+While the model works, the paper plane becomes a square: click it, or press **Escape**, to stop. The red circle starts a new chat. Everything the model changes in one answer is a single step called "AI: …", so **Edit → Undo** takes it all back.
 
 ## What you can do with it
 

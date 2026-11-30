@@ -61,7 +61,7 @@ impl Window {
     }
 }
 
-/// Through the host: the chat panel shows its hint, a question sent shows
+/// Through the host: the chat panel starts empty, a question sent shows
 /// in the conversation and clears the box, and with no score and no
 /// server to ask it ends in a sentence, never a crash.
 #[test]
@@ -91,9 +91,7 @@ fn a_question_goes_through_the_host() {
         view: "chat".into(),
     };
     plugins.view_shown(&chat, None);
-    assert!(
-        matches!(window.get("chat", "hint"), Some(Value::String(h)) if h.starts_with("Ask about the score"))
-    );
+    assert_eq!(window.get("chat", "entries"), Some(Value::List(Vec::new())));
     plugins.view_callback(
         &chat,
         "send",
