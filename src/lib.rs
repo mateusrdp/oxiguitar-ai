@@ -128,7 +128,7 @@ mod tests {
         let component = |name: &str| compiled.component(name).unwrap();
         let chat = component("Chat");
         let shared = agent::Shared::default();
-        let mut properties: Vec<String> = ui::chat::properties(&shared, &String::new)
+        let mut properties: Vec<String> = ui::chat::properties(&shared)
             .into_iter()
             .map(|p| p.0)
             .collect();
@@ -136,7 +136,7 @@ mod tests {
         for name in properties {
             assert!(chat.properties.contains(&name), "{name}");
         }
-        for name in ["new-chat", "send", "stop", "copy", "allow", "deny"] {
+        for name in ["new-chat", "send", "stop", "allow", "deny"] {
             assert!(chat.callbacks.iter().any(|c| c == name), "{name}");
         }
         let window = component("SettingsWindow");

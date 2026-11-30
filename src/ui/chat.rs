@@ -2,15 +2,16 @@
 // Copyright (C) 2026 Mateus Rocha de Paula and the OxiGuitar contributors
 
 //! The view `chat`, a panel in the window's right-hand area (`Chat` in
-//! `ui/ai.slint`): New Chat at the top, the conversation, following the
-//! newest, the box the user types in, and Send (Stop while the model
-//! works). The model's thread sets the view again as it writes.
+//! `ui/ai.slint`): the conversation, following the newest, each entry with
+//! its time; under it the box the user types in, with Send (Stop while the
+//! model works) and New Chat beside it. The model's thread sets the view
+//! again as it writes.
 
 use std::sync::Arc;
 
 use oxiguitar_plugin::{Error, Host, Value};
 
-use crate::agent::{self, Entry, Shared};
+use crate::agent::{self, Entry, Line, Shared};
 use crate::settings::Settings;
 use crate::tools::Editor;
 
@@ -53,62 +54,47 @@ pub fn visible(s: &str) -> String {
     out.trim().to_owned()
 }
 
-/// What shows while the conversation is empty: what to ask, and where.
-pub fn hint(s: &Settings) -> String {
-    let model = if s.model.trim().is_empty() {
-        "no model chosen yet".to_owned()
-    } else {
-        format!("model {}", s.model.trim())
+/// A line as the view's `Entry` struct: its kind, words and time.
+fn entry(line: &Line) -> Value {
+    let (kind, text) = match &line.entry {
+        Entry::User(s) => ("user", s.clone()),
+        Entry::Assistant(s) => {
+            let shown = visible(s);
+            (
+                "assistant",
+                if shown.is_empty() {
+                    "…".into()
+                } else {
+                    shown
+                },
+            )
+        }
+        Entry::Tool(s) => ("tool", s.clone()),
+        Entry::Notice(s) => ("notice", s.clone()),
+        Entry::Error(s) => ("error", s.clone()),
     };
-    format!(
-        "Ask about the score, or ask for changes: \"write a bass line for bars 1 to 8\", \"fit every bar to its time signature\".\n\nServer: {} ({model}). Plugins → AI Settings… chooses another.",
-        s.server()
-    )
-}
-
-fn entry(kind: &str, text: String, can_copy: bool) -> Value {
     Value::Struct(vec![
         ("kind".into(), Value::String(kind.into())),
         ("text".into(), Value::String(text)),
-        ("can-copy".into(), Value::Bool(can_copy)),
+        ("time".into(), Value::String(line.time.clone())),
     ])
 }
 
-/// What the view shows of the conversation; `hint` is asked for only
-/// while there is nothing else.
-pub fn properties(shared: &Shared, hint: &dyn Fn() -> String) -> Vec<(String, Value)> {
+/// What the view shows of the conversation.
+pub fn properties(shared: &Shared) -> Vec<(String, Value)> {
     let c = shared.lock();
-    let entries: Vec<Value> = c
-        .entries
-        .iter()
-        .map(|e| match e {
-            Entry::User(s) => entry("user", s.clone(), false),
-            Entry::Assistant(s) => {
-                let shown = visible(s);
-                let copy = !shown.is_empty();
-                entry("assistant", if copy { shown } else { "…".into() }, copy)
-            }
-            Entry::Tool(s) => entry("tool", s.clone(), false),
-            Entry::Notice(s) => entry("notice", s.clone(), false),
-            Entry::Error(s) => entry("error", s.clone(), false),
-        })
-        .collect();
+    let entries: Vec<Value> = c.lines.iter().map(entry).collect();
     let waiting = c.waiting.as_ref().map(|(server, _)| {
         format!(
             "{server} isn't on this computer. Sending this question sends the conversation and what the model reads of the score there. Allow it?"
         )
     });
-    let empty = entries.is_empty() && waiting.is_none();
     let (running, status) = (c.running, c.status.clone());
     drop(c);
     vec![
         ("entries".into(), Value::List(entries)),
         ("running".into(), Value::Bool(running)),
         ("status".into(), Value::String(status)),
-        (
-            "hint".into(),
-            Value::String(if empty { hint() } else { String::new() }),
-        ),
         ("waiting".into(), Value::String(waiting.unwrap_or_default())),
     ]
 }
@@ -133,8 +119,7 @@ impl Chat {
     fn redraw(&self) -> Arc<dyn Fn() + Send + Sync> {
         let (host, shared) = (self.host.clone(), self.shared.clone());
         Arc::new(move || {
-            let hint = || hint(&Settings::load(&host));
-            let _ = host.set_view(VIEW, properties(&shared, &hint));
+            let _ = host.set_view(VIEW, properties(&shared));
         })
     }
 
@@ -174,7 +159,7 @@ impl Chat {
             settings.allowed.push(server);
         }
         if let Err(e) = self.host.set_settings(&settings.to_map()) {
-            self.shared.lock().entries.push(Entry::Error(format!(
+            self.shared.lock().push(Entry::Error(format!(
                 "the permission couldn't be saved: {}",
                 e.message
             )));
@@ -195,16 +180,6 @@ impl Chat {
             ("send", Some(Value::String(question))) => self.submit(question)?,
             ("new-chat", _) => self.shared.clear(),
             ("stop", _) => self.shared.stop(),
-            ("copy", Some(Value::Number(i))) if *i >= 0.0 => {
-                let copied = match self.shared.lock().entries.get(*i as usize) {
-                    Some(Entry::Assistant(s)) => Some(visible(s)),
-                    _ => None,
-                };
-                if let Some(t) = copied {
-                    self.host.copy(&t)?;
-                }
-                return Ok(());
-            }
             ("allow", _) => self.allow(),
             ("deny", _) => self.shared.lock().waiting = None,
             _ => return Ok(()),
@@ -229,29 +204,27 @@ mod tests {
         assert_eq!(visible("plain"), "plain");
     }
 
-    /// The conversation as the view shows it: each entry's kind and words,
-    /// Copy only on what the model said, the hint only while it is empty,
-    /// a server to allow as a question.
+    /// The conversation as the view shows it: each entry's kind, words
+    /// and time, the model's thinking left out, a server to allow as a
+    /// question.
     #[test]
     fn the_view_shows_the_conversation() {
         let shared = Shared::default();
-        let hint = || "Ask me.".to_owned();
-        let p = properties(&shared, &hint);
-        assert_eq!(get(&p, "hint"), &Value::String("Ask me.".into()));
+        let p = properties(&shared);
         assert_eq!(get(&p, "entries"), &Value::List(Vec::new()));
+        assert_eq!(get(&p, "waiting"), &Value::String(String::new()));
         {
             let mut c = shared.lock();
-            c.entries.push(Entry::User("What key?".into()));
-            c.entries.push(Entry::Tool("read bars 1 to 4".into()));
-            c.entries
-                .push(Entry::Assistant("<think>hmm</think>G major.".into()));
-            c.entries.push(Entry::Assistant("<think>still".into()));
-            c.entries
-                .push(Entry::Error("the server didn't answer".into()));
+            c.push(Entry::User("What key?".into()));
+            c.push(Entry::Tool("read bars 1 to 4".into()));
+            c.push(Entry::Assistant("<think>hmm</think>G major.".into()));
+            c.push(Entry::Assistant("<think>still".into()));
+            c.push(Entry::Error("the server didn't answer".into()));
             c.running = true;
             c.status = "Reading the score…".into();
         }
-        let p = properties(&shared, &|| panic!("no hint once it isn't empty"));
+        let times: Vec<String> = shared.lock().lines.iter().map(|l| l.time.clone()).collect();
+        let p = properties(&shared);
         let Value::List(entries) = get(&p, "entries") else {
             panic!()
         };
@@ -259,29 +232,30 @@ mod tests {
             .iter()
             .map(|e| {
                 let Value::Struct(f) = e else { panic!() };
+                let names: Vec<&str> = f.iter().map(|(n, _)| n.as_str()).collect();
+                assert_eq!(names, ["kind", "text", "time"]);
                 (f[0].1.clone(), f[1].1.clone(), f[2].1.clone())
             })
             .collect();
         let s = |t: &str| Value::String(t.into());
-        assert_eq!(
-            shown,
-            [
-                (s("user"), s("What key?"), Value::Bool(false)),
-                (s("tool"), s("read bars 1 to 4"), Value::Bool(false)),
-                (s("assistant"), s("G major."), Value::Bool(true)),
-                (s("assistant"), s("…"), Value::Bool(false)),
-                (
-                    s("error"),
-                    s("the server didn't answer"),
-                    Value::Bool(false)
-                ),
-            ]
-        );
+        let kinds_and_texts = [
+            ("user", "What key?"),
+            ("tool", "read bars 1 to 4"),
+            ("assistant", "G major."),
+            ("assistant", "…"),
+            ("error", "the server didn't answer"),
+        ];
+        let expected: Vec<_> = kinds_and_texts
+            .iter()
+            .zip(&times)
+            .map(|((k, t), time)| (s(k), s(t), s(time)))
+            .collect();
+        assert_eq!(shown, expected);
         assert_eq!(get(&p, "running"), &Value::Bool(true));
-        assert_eq!(get(&p, "hint"), &Value::String(String::new()));
+        assert_eq!(get(&p, "status"), &s("Reading the score…"));
         shared.clear();
         shared.lock().waiting = Some(("api.example.com".into(), "Hi".into()));
-        let p = properties(&shared, &|| panic!("no hint while a server waits"));
+        let p = properties(&shared);
         assert!(
             matches!(get(&p, "waiting"), Value::String(w) if w.starts_with("api.example.com isn't on this computer"))
         );
@@ -296,14 +270,12 @@ mod tests {
         let chat = Chat::new(Host::detached(), shared.clone(), Arc::new(Host::detached()));
         chat.callback("send", &[Value::String("  ".into())])
             .unwrap();
-        assert!(shared.lock().entries.is_empty() && !shared.lock().running);
+        assert!(shared.lock().lines.is_empty() && !shared.lock().running);
         shared.lock().waiting = Some(("api.example.com".into(), "Hi".into()));
         chat.callback("deny", &[]).unwrap();
         assert!(shared.lock().waiting.is_none());
-        shared.lock().entries.push(Entry::User("hi".into()));
+        shared.lock().push(Entry::User("hi".into()));
         chat.callback("new-chat", &[]).unwrap();
-        assert!(shared.lock().entries.is_empty());
-        // Copy of something that isn't the model's copies nothing.
-        chat.callback("copy", &[Value::Number(7.0)]).unwrap();
+        assert!(shared.lock().lines.is_empty());
     }
 }

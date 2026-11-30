@@ -34,11 +34,22 @@ pub enum Entry {
     Notice(String),
 }
 
+/// An entry of the chat and the local time it began, as the chat shows it
+/// ("14:05"): taken when the entry is made, so a streamed answer keeps the
+/// time it started.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Line {
+    /// What it is.
+    pub entry: Entry,
+    /// When, in hours and minutes.
+    pub time: String,
+}
+
 /// The conversation: what the chat shows and what the model is sent.
 #[derive(Debug, Default)]
 pub struct Conversation {
     /// What the chat shows, oldest first.
-    pub entries: Vec<Entry>,
+    pub lines: Vec<Line>,
     /// What the model is sent after its instructions, oldest first.
     pub messages: Vec<Value>,
     /// The model is working.
@@ -51,6 +62,19 @@ pub struct Conversation {
     /// A question the user hasn't sent yet because the server isn't on
     /// this computer and wasn't allowed: the server, and the question.
     pub waiting: Option<(String, String)>,
+}
+
+impl Conversation {
+    /// Adds `entry` to the chat, stamped with the time now.
+    pub fn push(&mut self, entry: Entry) {
+        let time = chrono::Local::now().format("%H:%M").to_string();
+        self.lines.push(Line { entry, time });
+    }
+
+    /// The newest entry.
+    pub fn last(&self) -> Option<&Entry> {
+        self.lines.last().map(|l| &l.entry)
+    }
 }
 
 /// The conversation, shared by the tab and the model's thread.
@@ -78,7 +102,7 @@ impl Shared {
         if c.running {
             c.running = false;
             c.status.clear();
-            c.entries.push(Entry::Notice("Stopped.".into()));
+            c.push(Entry::Notice("Stopped.".into()));
         }
     }
 
@@ -127,7 +151,7 @@ pub fn ask(
         if c.running {
             return;
         }
-        c.entries.push(Entry::User(question.clone()));
+        c.push(Entry::User(question.clone()));
         c.messages
             .push(json!({"role": "user", "content": question}));
         c.running = true;
@@ -153,7 +177,7 @@ pub fn ask(
         let mut c = shared.lock();
         c.running = false;
         c.status.clear();
-        c.entries.push(Entry::Error(format!(
+        c.push(Entry::Error(format!(
             "the model's thread couldn't start: {e}"
         )));
     }
@@ -174,8 +198,9 @@ fn turn(
     if !loaded.problems.is_empty() {
         let mut c = shared.lock();
         if c.generation == generation {
-            c.entries
-                .extend(loaded.problems.iter().cloned().map(Entry::Error));
+            for problem in &loaded.problems {
+                c.push(Entry::Error(problem.clone()));
+            }
         }
     }
     let skills = loaded.skills;
@@ -200,7 +225,7 @@ fn turn(
             if !ours(&c) {
                 break;
             }
-            c.entries.push(Entry::Assistant(String::new()));
+            c.push(Entry::Assistant(String::new()));
         }
         let mut last = Instant::now();
         let mut delta = |text: &str| {
@@ -208,7 +233,11 @@ fn turn(
             if !ours(&c) {
                 return;
             }
-            if let Some(Entry::Assistant(s)) = c.entries.last_mut() {
+            if let Some(Line {
+                entry: Entry::Assistant(s),
+                ..
+            }) = c.lines.last_mut()
+            {
                 s.push_str(text);
             }
             c.status.clear();
@@ -224,14 +253,14 @@ fn turn(
             return;
         }
         // An answer that said nothing leaves no empty entry.
-        if matches!(c.entries.last(), Some(Entry::Assistant(s)) if s.trim().is_empty()) {
-            c.entries.pop();
+        if matches!(c.last(), Some(Entry::Assistant(s)) if s.trim().is_empty()) {
+            c.lines.pop();
         }
         let completion = match answer {
             Ok(completion) => completion,
             Err(e) => {
                 if !stop.load(Ordering::Relaxed) {
-                    c.entries.push(Entry::Error(e));
+                    c.push(Entry::Error(e));
                 }
                 break;
             }
@@ -260,7 +289,7 @@ fn turn(
                 return;
             }
             let line = describe(&call.name, &call.arguments);
-            c.entries.push(Entry::Tool(if result.starts_with("Error:") {
+            c.push(Entry::Tool(if result.starts_with("Error:") {
                 format!("{line}: {}", result.trim_start_matches("Error: "))
             } else {
                 line
@@ -282,18 +311,18 @@ fn turn(
         return;
     }
     match kept {
-        Ok(Some(name)) => c.entries.push(Entry::Notice(format!(
+        Ok(Some(name)) => c.push(Entry::Notice(format!(
             "Kept as one change, \"{name}\": Edit, Undo takes it back."
         ))),
         Ok(None) => {}
-        Err(e) => c.entries.push(Entry::Error(e)),
+        Err(e) => c.push(Entry::Error(e)),
     }
     if !finished
         && c.running
         && !stop.load(Ordering::Relaxed)
-        && !matches!(c.entries.last(), Some(Entry::Error(_)))
+        && !matches!(c.last(), Some(Entry::Error(_)))
     {
-        c.entries.push(Entry::Notice(format!(
+        c.push(Entry::Notice(format!(
             "The model used its {steps} steps for this answer (AI Settings sets how many)."
         )));
     }
@@ -354,6 +383,29 @@ mod tests {
     use std::io::{BufRead, BufReader, Read, Write};
     use std::net::TcpListener;
     use std::sync::mpsc;
+
+    /// The chat's entries, without their times.
+    fn entries(shared: &Shared) -> Vec<Entry> {
+        shared
+            .lock()
+            .lines
+            .iter()
+            .map(|l| l.entry.clone())
+            .collect()
+    }
+
+    /// Every entry is stamped with the local time, in hours and minutes.
+    #[test]
+    fn entries_are_stamped_with_the_time() {
+        let mut c = Conversation::default();
+        c.push(Entry::User("hi".into()));
+        let time = &c.lines[0].time;
+        assert_eq!(time.len(), 5, "{time}");
+        assert!(
+            time.as_bytes()[2] == b':' && time.replace(':', "").bytes().all(|b| b.is_ascii_digit())
+        );
+        assert_eq!(c.last(), Some(&Entry::User("hi".into())));
+    }
 
     /// A server on this computer speaking the protocol: answers each
     /// request with the next of `answers` (status, content type, body),
@@ -445,7 +497,7 @@ mod tests {
             redraw,
         );
         wait(&shared, &redrawn);
-        let entries = shared.lock().entries.clone();
+        let entries = entries(&shared);
         assert_eq!(entries[0], Entry::User("Write a note".into()));
         assert_eq!(entries[1], Entry::Tool("Wrote bar 1 of track 1".into()));
         assert_eq!(entries[2], Entry::Assistant("Wrote bar 1.".into()));
@@ -508,7 +560,7 @@ mod tests {
             redraw,
         );
         wait(&shared, &redrawn);
-        let entries = shared.lock().entries.clone();
+        let entries = entries(&shared);
         assert!(matches!(&entries[0], Entry::User(_)), "{entries:?}");
         assert!(
             matches!(&entries[1], Entry::Error(e) if e.contains("empty.md") && e.contains("no text")),
@@ -566,10 +618,10 @@ mod tests {
             redraw.clone(),
         );
         wait(&shared, &redrawn);
-        assert_eq!(shared.lock().entries[1], Entry::Assistant("Hello.".into()));
+        assert_eq!(entries(&shared)[1], Entry::Assistant("Hello.".into()));
         ask(&shared, settings(port, false), fake, "Again".into(), redraw);
         wait(&shared, &redrawn);
-        let last = shared.lock().entries.last().cloned().unwrap();
+        let last = shared.lock().last().cloned().unwrap();
         assert_eq!(
             last,
             Entry::Error("the server answered 401: bad key (check the key in AI Settings)".into())
@@ -586,7 +638,7 @@ mod tests {
         let (redraw, redrawn) = redraws();
         ask(&shared, s, fake, "Hi".into(), redraw);
         wait(&shared, &redrawn);
-        let last = shared.lock().entries.last().cloned().unwrap();
+        let last = shared.lock().last().cloned().unwrap();
         assert!(
             matches!(&last, Entry::Error(e) if e.contains("wasn't allowed")),
             "{last:?}"
@@ -620,10 +672,10 @@ mod tests {
     #[test]
     fn clearing_starts_a_new_conversation() {
         let s = Shared::default();
-        s.lock().entries.push(Entry::User("hi".into()));
+        s.lock().push(Entry::User("hi".into()));
         s.clear();
         let c = s.lock();
-        assert!(c.entries.is_empty());
+        assert!(c.lines.is_empty());
         assert_eq!(c.generation, 1);
     }
 
