@@ -4,6 +4,8 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-30
+
 ### Changed
 
 - **The chat fills its tab** (#19): the conversation takes the whole tab and follows the window and the tab as they are resized (with the OxiGuitar release that has mateusrdp/oxiguitar#360, where a plugin's panel fills its area). Your messages are blue and on the left, the model's green and on the right, each with the time it was written, and any of it can be selected and copied. The box you type in starts one line tall and grows with the text, or as tall as you drag the line above it. Send (Stop while the model works) and New Chat are icons beside it.
