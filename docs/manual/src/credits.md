@@ -12,7 +12,7 @@ Thank you to the people whose work this plugin is built on.
 | [ring](https://github.com/briansmith/ring) | Brian Smith and contributors | The cryptography under Rustls | Apache-2.0 AND ISC |
 | [webpki-roots](https://github.com/rustls/webpki-roots) | The Rustls contributors, from Mozilla's list | The trusted root certificates | CDLA-Permissive-2.0 |
 | [serde](https://serde.rs) and [serde_json](https://github.com/serde-rs/json) | Erick Tryzelaar, David Tolnay and contributors | Reading and writing the protocol's JSON | MIT OR Apache-2.0 |
-| [chrono](https://github.com/chronotope/chrono) | The chrono contributors | The local time each message of the chat shows | MIT OR Apache-2.0 |
+| [jiff](https://github.com/BurntSushi/jiff) | Andrew Gallant and contributors | The local time each message of the chat shows | Unlicense OR MIT |
 | [Rust](https://www.rust-lang.org/) and its standard library | The Rust Project | Everything else | MIT OR Apache-2.0 |
 
 ## Standards and services

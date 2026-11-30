@@ -67,7 +67,7 @@ pub struct Conversation {
 impl Conversation {
     /// Adds `entry` to the chat, stamped with the time now.
     pub fn push(&mut self, entry: Entry) {
-        let time = chrono::Local::now().format("%H:%M").to_string();
+        let time = jiff::Zoned::now().strftime("%H:%M").to_string();
         self.lines.push(Line { entry, time });
     }
 
