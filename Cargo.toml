@@ -20,10 +20,12 @@ crate-type = ["lib"]
 oxp = []
 
 [dependencies]
-# The SDK, from the tag of OxiGuitar's repository that has interface 1.14.
-# Nothing of OxiGuitar's is on crates.io.
-# Now at v0.25.0 (plugin interface 3.0, mateusrdp/oxiguitar#358).
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.25.0" }
+# The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
+# crates.io. At the commit of mateusrdp/oxiguitar#373 for its automation
+# helpers (tracks named as OxiGuitar's tools name them) until a release
+# has them; the plugin still asks for interface 3.0, so it loads on
+# OxiGuitar 0.25 and later.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
 serde = { version = "1", features = ["derive"] }
 # The local time each message of the chat shows: the standard library has
 # no time zones, and jiff reads the system's (chrono is flagged unmaintained
@@ -38,8 +40,8 @@ ureq = { version = "3.5", default-features = false, features = ["rustls"] }
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.25.0" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.25.0" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
