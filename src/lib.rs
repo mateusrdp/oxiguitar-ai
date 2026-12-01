@@ -125,6 +125,10 @@ mod tests {
     fn the_slint_file_has_what_the_views_set_and_hear() {
         let file = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("ui/ai.slint");
         let compiled = oxiguitar_plugin_test::compile_ui_file(&file).unwrap();
+        // The reminder at the bottom of the chat, in italics.
+        let source = std::fs::read_to_string(&file).unwrap();
+        let caption = source.find("\"AI can make mistakes\"").unwrap();
+        assert!(source[caption..].contains("font-italic: true"));
         let component = |name: &str| compiled.component(name).unwrap();
         let chat = component("Chat");
         let shared = agent::Shared::default();

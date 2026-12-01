@@ -27,8 +27,9 @@ While the model works, the paper plane becomes a square: click it, or press **Es
 - Ask for music. The model can write bars into a track's voice, add tracks, change time and key signatures, tempo and sections, and set the title.
 - Ask about a score. It reads an overview of the song and any bars of it.
 - Hand it routine work. It can run OxiGuitar's tools, such as Transpose, Find Fingering, Fit Bars to Time Signature, Harmonize and Infer Key Signatures, and other plugins' tools.
+- Ask for effects and settings. Everything on the palette, the Song, Track and Bar tabs and the mixer is a tool OxiGuitar offers other plugins, and so are the plugins' own features: "palm-mute every open low E of the rhythm guitar", "mute the drums", "put the Marshall amp on the lead", "an open wah on bar 12", "play the classical guitar fingerstyle". Tracks can be named by their name or their number. When it reads bars it also sees the effects on them.
 
-Everything the model changes in one answer is one change, named "AI: …". **Edit → Undo** takes it all back.
+The bars, tracks, bar settings and title the model writes in one answer are one change, named "AI: …"; each tool it runs (palm-muting, an amp, a track's volume) is a change of its own. **Edit → Undo** takes them back.
 
 ## Skills: your own habits
 

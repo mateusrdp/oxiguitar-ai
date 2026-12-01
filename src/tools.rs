@@ -75,6 +75,8 @@ pub fn definitions(skills: &[Skill]) -> Value {
     };
     let none = json!({"type": "object", "properties": {}});
     let int = |d: &str| json!({"type": "integer", "minimum": 1, "description": d});
+    // Tracks by number or by name, as OxiGuitar's own tools take them.
+    let track = || json!({"type": ["integer", "string"], "description": "The track: its number from 1, or its name"});
     let mut tools = vec![
         f(
             "overview",
@@ -85,7 +87,7 @@ pub fn definitions(skills: &[Skill]) -> Value {
             "read_bars",
             "The notes of bars of one track, in the notation of the instructions. At most 64 bars a call.",
             json!({"type": "object", "properties": {
-                "track": int("The track, from 1"),
+                "track": track(),
                 "from_bar": int("The first bar, from 1"),
                 "to_bar": int("The last bar, from 1"),
                 "staff": int("The staff in the track, from 1; 1 unless the track has more")
@@ -95,7 +97,7 @@ pub fn definitions(skills: &[Skill]) -> Value {
             "write_bars",
             "Writes bars of one track's voice, replacing what it held there: one string of the notation a bar. Bars past the end of the score are added. Nothing changes if a bar can't be read; the answer says which and why, and which bars don't add up to their time signature.",
             json!({"type": "object", "properties": {
-                "track": int("The track, from 1"),
+                "track": track(),
                 "from_bar": int("The first bar to write, from 1"),
                 "bars": {"type": "array", "items": {"type": "string"}, "description": "One bar each, such as \"q 3/5 | q 3/7 | h (3/5 2/5)\""},
                 "voice": int("The voice, 1 to 4; 1 unless writing a second voice"),
@@ -140,7 +142,7 @@ pub fn definitions(skills: &[Skill]) -> Value {
             "select",
             "Selects whole bars of tracks, as the user would, so that a tool of OxiGuitar's (run_tool) works on them.",
             json!({"type": "object", "properties": {
-                "first_track": int("From 1"), "last_track": int("From 1"),
+                "first_track": track(), "last_track": track(),
                 "first_bar": int("From 1"), "last_bar": int("From 1")
             }, "required": ["first_track", "last_track", "first_bar", "last_bar"]}),
         ),
@@ -181,7 +183,11 @@ pub const INSTRUCTIONS: &str = "You are the assistant inside OxiGuitar, a guitar
 
 The notation, the same for reading and writing: a bar is its beats separated by |, a beat its duration and then what sounds. Durations: w h q e s t x (whole, half, quarter, eighth, sixteenth, thirty-second, sixty-fourth), a dot each after it for dotted (q.), /3 for a triplet (e/3). What sounds: r for a rest; string/fret on a track with strings, string 1 the highest (3/5 is string 3, fret 5; 6/0 the open low string); 3/x a dead note; ~3/5 tied from the note before; a pitch such as C4 (middle C), F#3, Bb2, on a track without strings (or on one with them: OxiGuitar picks a string); k36 a drum, its General MIDI key, on a drum track (k36 kick, k38 snare, k42 closed hi-hat, k46 open hi-hat, k49 crash, k51 ride, k45 k47 k48 k50 toms); several at once in brackets: (3/5 2/5 1/3). Example of a 4/4 bar: q 3/5 | e 3/7 | e r | h (3/5 2/5). Make every bar add up to its time signature.
 
-Your changes are kept as one change the user can undo with Edit, Undo. Say briefly what you changed. Don't make up what the score holds: read it. Answer in the user's language, in plain text without Markdown tables.";
+read_bars also lists, under a bar, the effects its notes and beats have (palm-mute, accent, slides, pick strokes, fingers…), by the names the palette tool uses.
+
+Everything else OxiGuitar and its plugins can do is a tool: list_tools lists them with their options, run_tool runs one. OxiGuitar's own (owner \"oxiguitar\"): palette puts or takes off any palette item (effects such as palm-mute, let-ring, accent, slides, vibrato, harmonics, dynamics such as mf, note values, dots, ties, repeats) exactly where its where option says, without switching what is already so: {\"item\": \"palm-mute\", \"where\": {\"track\": \"Rhythm\", \"strings\": [6], \"frets\": [0]}} palm-mutes every open low E of the Rhythm track; song, track, bar, beat and note set the song's details, a track's name, instrument, tuning, capo, volume, pan, mute and solo, a bar's time, key, tempo, repeats and section, a beat's text and chord, a note's fret, fingers and bend; transpose, find-fingering, fit-bars and harmonize. Plugins add their own: the NAM plugin's amp turns an amp model on for a track, the wah plugin's open and closed write wah marks, the picking plugin's tools set pick strokes, fingers and a track's picking. A track is named by its number or its name everywhere. Prefer these tools to rewriting bars: write_bars rewrites the notes and loses their effects.
+
+Your changes with write_bars, add_track, set_bars and set_info are kept as one change the user can undo with Edit, Undo; each tool run with run_tool is a change of its own. Say briefly what you changed. Don't make up what the score holds: read it. Answer in the user's language, in plain text without Markdown tables.";
 
 /// The tools' copy of the score while the model works, and what it changed.
 pub struct Workspace<'a> {
@@ -283,14 +289,14 @@ impl<'a> Workspace<'a> {
                 }
             }
             "read_bars" => {
-                let track = number(args, "track")?;
+                let track = self.track(args, "track")?;
                 let from = number(args, "from_bar")?;
                 let to = optional(args, "to_bar")?.unwrap_or(from);
                 let staff = optional(args, "staff")?.unwrap_or(1);
                 notation::read_bars(self.score()?, track, staff, from, to)
             }
             "write_bars" => {
-                let track = number(args, "track")?;
+                let track = self.track(args, "track")?;
                 let from = number(args, "from_bar")?;
                 let voice = optional(args, "voice")?.unwrap_or(1);
                 let staff = optional(args, "staff")?.unwrap_or(1);
@@ -344,9 +350,13 @@ impl<'a> Workspace<'a> {
             "get_selection" => Ok(describe_selection(self.editor.selection()?)),
             "select" => {
                 let n = |k| number(args, k).map(|v| u32::try_from(v - 1).unwrap_or(u32::MAX));
+                let t = |w: &mut Self, k| {
+                    w.track(args, k)
+                        .map(|v| u32::try_from(v - 1).unwrap_or(u32::MAX))
+                };
                 let selection = Selection::Bars {
-                    first_track: n("first_track")?,
-                    last_track: n("last_track")?,
+                    first_track: t(self, "first_track")?,
+                    last_track: t(self, "last_track")?,
                     first_bar: n("first_bar")?,
                     last_bar: n("last_bar")?,
                 };
@@ -387,6 +397,22 @@ impl<'a> Workspace<'a> {
             }
             other => Err(format!("there is no tool {other:?}")),
         }
+    }
+
+    /// The track `key` names, from 1: its number or its name, read as
+    /// OxiGuitar's tools read them (the SDK's `automation::track`).
+    fn track(&mut self, args: &Map<String, Value>, key: &str) -> Result<usize, String> {
+        let value = match args.get(key) {
+            None | Some(Value::Null) => return Err(format!("{key} is needed")),
+            // A whole number written as 2.0 is still track 2.
+            Some(Value::Number(n)) if n.as_u64().is_none() => n
+                .as_f64()
+                .filter(|f| f.fract() == 0.0 && *f >= 1.0)
+                .map(|f| json!(f as u64))
+                .ok_or_else(|| format!("{key} is a track's number from 1, or its name"))?,
+            Some(v) => v.clone(),
+        };
+        oxiguitar_plugin::automation::track(self.score()?, &value).map(|t| t + 1)
     }
 
     fn add_track(&mut self, args: &Map<String, Value>) -> Result<String, String> {
@@ -972,6 +998,41 @@ pub(crate) mod tests {
         assert!(fake.asked.lock().unwrap()[2].contains("first_bar: 0"));
         let sel = w.call("get_selection", "");
         assert!(sel.contains("bar 2, beat 1, string 3"), "{sel}");
+    }
+
+    #[test]
+    fn tracks_are_named_by_number_or_name() {
+        let fake = Fake::with_song();
+        let mut w = Workspace::new(&fake);
+        let by_name = w.call("read_bars", r#"{"track": "lead", "from_bar": 1}"#);
+        assert!(by_name.starts_with("Track 1 \"Lead\""), "{by_name}");
+        assert_eq!(
+            by_name,
+            w.call("read_bars", r#"{"track": 1.0, "from_bar": 1}"#)
+        );
+        let wrote = w.call(
+            "write_bars",
+            r#"{"track": "Lead", "from_bar": 1, "bars": ["w 6/0"]}"#,
+        );
+        assert!(wrote.starts_with("Wrote bars 1 to 1 of track 1"), "{wrote}");
+        let why = w.call("read_bars", r#"{"track": "Bass", "from_bar": 1}"#);
+        assert!(
+            why.contains("no track is named \"Bass\"; the tracks are 1 \"Lead\""),
+            "{why}"
+        );
+    }
+
+    #[test]
+    fn the_instructions_point_at_the_automation_tools() {
+        for words in [
+            "list_tools",
+            "palette",
+            "palm-mute",
+            "by its number or its name",
+            "loses their effects",
+        ] {
+            assert!(INSTRUCTIONS.contains(words), "{words}");
+        }
     }
 
     #[test]

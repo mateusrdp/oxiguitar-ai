@@ -4,6 +4,11 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Added
+
+- **"AI can make mistakes"**, in small italics on a row of its own at the bottom of the AI tab, below the buttons.
+- **Every feature within reach** (#26): the model is told about the tools OxiGuitar and its plugins now offer for everything they do (the palette's effects, dynamics and marks put exactly where asked, the Song, Track and Bar settings, the mixer, amp models, wah marks, pick strokes and fingers) and runs them with `list_tools` and `run_tool`. "Palm-mute every open low E of the rhythm guitar" and "turn the amp on for track 2" now work. It reads the effects bars hold, by the names those tools use, and names tracks by their name as well as their number. Each tool it runs is a change of its own for Undo. With an OxiGuitar that has mateusrdp/oxiguitar#373 (and the NAM, wah and picking releases that use it) for the new tools; on older ones the model sees the tools there are.
+
 ## [0.5.1] - 2026-11-30
 
 ### Changed
