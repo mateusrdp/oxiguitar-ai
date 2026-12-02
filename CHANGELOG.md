@@ -4,6 +4,8 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-02
+
 ### Added
 
 - **"AI can make mistakes"**, in small italics on a row of its own at the bottom of the AI tab, below the buttons.
