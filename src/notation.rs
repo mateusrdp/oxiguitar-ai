@@ -224,6 +224,132 @@ pub fn beat_text(b: &Beat, drums: bool) -> String {
     format!("{grace}{d} {what}{text}")
 }
 
+/// The palette items a note has, by the ids of OxiGuitar's `palette`
+/// tool, so the model reads what it can change (mateusrdp/oxiguitar-ai#26).
+fn note_effects(fx: &NoteEffects) -> Vec<&'static str> {
+    use oxiguitar_plugin::score::{Accent, Harmonic, Slide, Vibrato};
+    let mut out = Vec::new();
+    let flags = [
+        (fx.palm_mute, "palm-mute"),
+        (fx.let_ring, "let-ring"),
+        (fx.ghost, "ghost"),
+        (fx.staccato, "staccato"),
+        (fx.hammer_pull, "hammer"),
+        (fx.left_hand_tap, "left-hand-tapping"),
+        (fx.trill.is_some(), "trill"),
+        (fx.tremolo_picking.is_some(), "tremolo-picking"),
+        (fx.bend.is_some(), "bend"),
+        (fx.string_number, "string-number"),
+        (fx.ornament.is_some(), "ornament"),
+    ];
+    out.extend(flags.iter().filter(|(on, _)| *on).map(|(_, id)| *id));
+    match fx.accent {
+        Some(Accent::Normal) => out.push("accent"),
+        Some(Accent::Heavy) => out.push("heavy-accent"),
+        None => {}
+    }
+    match fx.vibrato {
+        Some(Vibrato::Slight) => out.push("vibrato"),
+        Some(Vibrato::Wide) => out.push("wide-vibrato"),
+        None => {}
+    }
+    match fx.harmonic {
+        Some(Harmonic::Natural) => out.push("natural-harmonic"),
+        Some(Harmonic::Artificial { .. }) => out.push("artificial-harmonic"),
+        Some(_) => out.push("harmonic"),
+        None => {}
+    }
+    for s in &fx.slides {
+        out.push(match s {
+            Slide::Shift => "shift-slide",
+            Slide::Legato => "legato-slide",
+            Slide::InFromBelow => "slide-in-below",
+            Slide::InFromAbove => "slide-in-above",
+            Slide::OutDown => "slide-out-down",
+            Slide::OutUp => "slide-out-up",
+        });
+    }
+    out
+}
+
+/// The palette items a beat has, by the `palette` tool's ids, and the
+/// picking plugin's strokes.
+fn beat_effects(b: &Beat) -> Vec<String> {
+    use oxiguitar_plugin::score::StrokeDirection;
+    let fx = &b.effects;
+    let mut out: Vec<String> = Vec::new();
+    let dir = |d: StrokeDirection| match d {
+        StrokeDirection::Down => "down",
+        StrokeDirection::Up => "up",
+    };
+    if let Some(d) = fx.pick_stroke {
+        out.push(format!("pickstroke-{}", dir(d)));
+    }
+    if let Some(s) = fx.stroke {
+        out.push(format!("brush-{}", dir(s.direction)));
+    }
+    if let Some(d) = fx.arpeggio {
+        out.push(format!("arpeggio-{}", dir(d)));
+    }
+    if let Some(d) = fx.dynamic {
+        out.push(format!("{d:?}").to_lowercase());
+    }
+    let flags = [
+        (fx.let_ring, "let-ring"),
+        (fx.tremolo_picking.is_some(), "tremolo-picking"),
+        (fx.whammy.is_some(), "whammy"),
+        (fx.technique.is_some(), "technique"),
+        (fx.fade.is_some(), "fade"),
+        (fx.bridge_vibrato.is_some(), "bridge-vibrato"),
+        (fx.wah.is_some(), "wah"),
+        (fx.rasgueado.is_some(), "rasgueado"),
+        (fx.dead_slap, "dead-slap"),
+        (b.slur, "legato"),
+        (b.grace.is_some(), "grace"),
+    ];
+    out.extend(
+        flags
+            .iter()
+            .filter(|(on, _)| *on)
+            .map(|(_, id)| (*id).to_owned()),
+    );
+    out
+}
+
+/// What a voice's beats and notes have beyond the notation, one entry a
+/// beat that has any: "beat 2: palm-mute on 6/0; pickstroke-down". Empty
+/// when nothing has.
+pub fn voice_effects(v: &Voice, drums: bool) -> String {
+    let mut out = Vec::new();
+    for (i, b) in v.beats.iter().enumerate() {
+        let mut parts = beat_effects(b);
+        for n in &b.notes {
+            let mut fx: Vec<String> = note_effects(&n.effects)
+                .into_iter()
+                .map(str::to_owned)
+                .collect();
+            if let Some(f) = n.effects.right_finger {
+                fx.push(format!(
+                    "finger-{}",
+                    ["p", "i", "m", "a", "c"]
+                        .get(usize::from(f))
+                        .unwrap_or(&"?")
+                ));
+            }
+            if let Some(f) = n.effects.left_finger {
+                fx.push(format!("left-finger-{f}"));
+            }
+            if !fx.is_empty() {
+                parts.push(format!("{} on {}", fx.join(" "), note_text(n, drums)));
+            }
+        }
+        if !parts.is_empty() {
+            out.push(format!("beat {}: {}", i + 1, parts.join("; ")));
+        }
+    }
+    out.join(" / ")
+}
+
 /// A voice's beats as one bar's text.
 pub fn voice_text(v: &Voice, drums: bool) -> String {
     if v.beats.is_empty() {
@@ -459,15 +585,29 @@ pub fn read_bars(
             .enumerate()
             .filter(|(i, v)| *i == 0 || !v.beats.is_empty())
             .collect();
-        if voices.len() == 1 {
-            out.push(' ');
-            out.push_str(&voice_text(voices[0].1, drums));
-        } else {
-            for (i, v) in voices {
-                out.push_str(&format!(" v{}: {}", i + 1, voice_text(v, drums)));
+        let single = voices.len() == 1;
+        let mut effects = Vec::new();
+        for (i, v) in voices {
+            if single {
+                out.push(' ');
+            } else {
+                out.push_str(&format!(" v{}: ", i + 1));
+            }
+            out.push_str(&voice_text(v, drums));
+            let fx = voice_effects(v, drums);
+            if !fx.is_empty() {
+                effects.push(if single {
+                    fx
+                } else {
+                    format!("v{}: {fx}", i + 1)
+                });
             }
         }
         out.push('\n');
+        // Effects, by the palette tool's ids: what the notation leaves out.
+        if !effects.is_empty() {
+            out.push_str(&format!("  effects: {}\n", effects.join(" / ")));
+        }
     }
     if to < bars && to - from + 1 == MAX_READ {
         out.push_str(&format!(
@@ -859,6 +999,27 @@ mod tests {
         });
         add_bar(&mut s);
         s
+    }
+
+    #[test]
+    fn effects_are_read_by_the_palette_s_names() {
+        use oxiguitar_plugin::score::{Accent, StrokeDirection};
+        let mut s = song();
+        write_bars(&mut s, 1, 1, 1, 1, &["h (6/0 3/2) | h 6/3".into()]).unwrap();
+        let beats = &mut s.tracks[0].staves[0].bars[0].voices[0].beats;
+        beats[0].notes[0].effects.palm_mute = true;
+        beats[0].notes[0].effects.accent = Some(Accent::Heavy);
+        beats[0].notes[1].effects.right_finger = Some(1);
+        beats[1].effects.pick_stroke = Some(StrokeDirection::Up);
+        beats[1].effects.dynamic = Some(Dynamic::MF);
+        let text = read_bars(&s, 1, 1, 1, 1).unwrap();
+        assert!(
+            text.contains("  effects: beat 1: palm-mute heavy-accent on 6/0; finger-i on 3/2 / beat 2: pickstroke-up; mf\n"),
+            "{text}"
+        );
+        // A bar with nothing beyond the notation has no effects line.
+        write_bars(&mut s, 1, 1, 1, 1, &["w 6/0".into()]).unwrap();
+        assert!(!read_bars(&s, 1, 1, 1, 1).unwrap().contains("effects"));
     }
 
     #[test]
