@@ -4,6 +4,10 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Changed
+
+- **jiff 1** (from 0.2, which Dependabot's #28 bumps): the clock time each chat message shows now comes from `jiff::ZonedDateTime`, as jiff 1 renamed `Zoned`. Nothing changes for the user.
+
 ## [0.6.0] - 2026-12-02
 
 ### Added
