@@ -21,11 +21,10 @@ oxp = []
 
 [dependencies]
 # The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
-# crates.io. At the commit of mateusrdp/oxiguitar#373 for its automation
-# helpers (tracks named as OxiGuitar's tools name them) until a release
-# has them; the plugin still asks for interface 3.0, so it loads on
-# OxiGuitar 0.25 and later.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+# crates.io. At the commit of mateusrdp/oxiguitar#405 (interface 3.3, the
+# packages and their manuals) until a release has it; the plugin asks for
+# interface 3.3.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
 serde = { version = "1", features = ["derive"] }
 # The local time each message of the chat shows: the standard library has
 # no time zones, and jiff reads the system's (chrono is flagged unmaintained
@@ -36,12 +35,16 @@ jiff = "1"
 # (the pure-Rust ones are experimental), and Mozilla's root certificates
 # built in (webpki-roots). A server on this computer needs no TLS.
 ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+# The manuals' pages as text, cut at their headings (oxiguitar-ai#29): a
+# mature HTML parser (html5ever's) and renderer that marks code blocks, so
+# a comment in one isn't taken for a heading.
+html2text = "0.17"
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "ff9d032ad3c8feba775886045bb52ebd3fa8f3ed" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.

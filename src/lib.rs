@@ -12,6 +12,7 @@
 //! - `client`: the chat completions protocol, streamed or whole;
 //! - `notation`: the score as text, the model's way to read and write it;
 //! - `skills`: the user's own notes the model reads when they fit;
+//! - `manuals`: OxiGuitar's and its plugins' manuals, read on the web;
 //! - `tools`: what the model may do, on a copy of the score;
 //! - `agent`: the conversation and the model's turn, on a thread of its
 //!   own;
@@ -26,6 +27,7 @@ use oxiguitar_plugin::{Error, Host, Plugin, Tool, TrackView, Ui, Value};
 pub mod agent;
 pub mod client;
 mod links;
+pub mod manuals;
 pub mod notation;
 pub mod settings;
 pub mod skills;
