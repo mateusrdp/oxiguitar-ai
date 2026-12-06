@@ -3,9 +3,9 @@
 
 //! What the model may do, as the tools (functions) it is given: read the
 //! score, write bars, add tracks, change bars' time, key, tempo and
-//! sections, read and move the selection, and list and run OxiGuitar's
-//! tools and other plugins'. Each takes JSON arguments and answers with
-//! text for the model.
+//! sections, read and move the selection, list and run OxiGuitar's tools
+//! and other plugins', and read the manuals of OxiGuitar and its plugins.
+//! Each takes JSON arguments and answers with text for the model.
 //!
 //! Changes are made on a copy of the score and handed back to OxiGuitar as
 //! one change the user can undo ("AI: …"), at the end of the model's
@@ -16,8 +16,9 @@ use oxiguitar_plugin::api::event::Position;
 use oxiguitar_plugin::score::{Color, Instrument, Marker, Mix, Pitch, TimeSignature};
 use oxiguitar_plugin::score::{Score, Staff, Track};
 use oxiguitar_plugin::serde_json::{self, Map, Value, json};
-use oxiguitar_plugin::{Host, Selection, ToolEntry};
+use oxiguitar_plugin::{Host, Package, Selection, ToolEntry};
 
+use crate::manuals::Library;
 use crate::notation;
 use crate::skills::{self, Skill};
 
@@ -35,6 +36,8 @@ pub trait Editor {
     fn tools(&self) -> Result<Vec<ToolEntry>, String>;
     /// Runs one.
     fn run_tool(&self, owner: &str, tool: &str, options: Option<&Value>) -> Result<String, String>;
+    /// OxiGuitar and the plugins in use, with where their manuals are.
+    fn packages(&self) -> Result<Vec<Package>, String>;
     /// The folders the user's skills are in, the user's own first.
     fn skill_folders(&self) -> Vec<std::path::PathBuf> {
         Vec::new()
@@ -60,11 +63,41 @@ impl Editor for Host {
     fn run_tool(&self, owner: &str, tool: &str, options: Option<&Value>) -> Result<String, String> {
         Host::run_tool(self, owner, tool, options).map_err(|e| e.message)
     }
+    fn packages(&self) -> Result<Vec<Package>, String> {
+        Host::packages(self).map_err(|e| e.message)
+    }
     fn skill_folders(&self) -> Vec<std::path::PathBuf> {
         self.folder(crate::SKILLS)
             .map(|f| f.all().map(std::path::Path::to_path_buf).collect())
             .unwrap_or_default()
     }
+}
+
+/// The package `name` names: its id, its name (case aside), or the only
+/// one whose name or id holds it.
+fn find_package<'p>(packages: &'p [Package], name: &str) -> Result<&'p Package, String> {
+    let lower = name.trim().to_lowercase();
+    let holding: Vec<&Package> = packages
+        .iter()
+        .filter(|p| p.name.to_lowercase().contains(&lower) || p.id.contains(&lower))
+        .collect();
+    packages
+        .iter()
+        .find(|p| p.id == lower || p.name.to_lowercase() == lower)
+        .or(match holding[..] {
+            [one] => Some(one),
+            _ => None,
+        })
+        .ok_or_else(|| {
+            let names: Vec<String> = packages
+                .iter()
+                .map(|p| format!("{} ({})", p.name, p.id))
+                .collect();
+            format!(
+                "no package is called {name:?}; they are {}",
+                names.join(", ")
+            )
+        })
 }
 
 /// The tools, as a chat completions request's `tools`.
@@ -160,6 +193,20 @@ pub fn definitions(skills: &[Skill]) -> Value {
                 "options": {"type": "object", "description": "Its options, as its schema says"}
             }, "required": ["owner", "tool"]}),
         ),
+        f(
+            "manuals",
+            "OxiGuitar and the plugins installed: what each does, its version, and where its manual is. Call it first when the user asks how to do something, where something is, or what a plugin does.",
+            json!({"type": "object", "properties": {}}),
+        ),
+        f(
+            "read_manual",
+            "Reads the manual of OxiGuitar or of a plugin from manuals. With search, the sections that best match the words; with section, that section whole; with neither, the table of contents.",
+            json!({"type": "object", "properties": {
+                "package": {"type": "string", "description": "The package's id or name, as manuals gives it; \"oxiguitar\" for OxiGuitar itself"},
+                "search": {"type": "string", "description": "Words to look for, such as \"turn on an amp\""},
+                "section": {"type": ["integer", "string"], "description": "A section's number from the contents, or its title"}
+            }, "required": ["package"]}),
+        ),
     ];
     let names: Vec<&str> = skills
         .iter()
@@ -187,12 +234,15 @@ read_bars also lists, under a bar, the effects its notes and beats have (palm-mu
 
 Everything else OxiGuitar and its plugins can do is a tool: list_tools lists them with their options, run_tool runs one. OxiGuitar's own (owner \"oxiguitar\"): palette puts or takes off any palette item (effects such as palm-mute, let-ring, accent, slides, vibrato, harmonics, dynamics such as mf, note values, dots, ties, repeats) exactly where its where option says, without switching what is already so: {\"item\": \"palm-mute\", \"where\": {\"track\": \"Rhythm\", \"strings\": [6], \"frets\": [0]}} palm-mutes every open low E of the Rhythm track; song, track, bar, beat and note set the song's details, a track's name, instrument, tuning, capo, volume, pan, mute and solo, a bar's time, key, tempo, repeats and section, a beat's text and chord, a note's fret, fingers and bend; transpose, find-fingering, fit-bars and harmonize. Plugins add their own: the NAM plugin's amp turns an amp model on for a track, the wah plugin's open and closed write wah marks, the picking plugin's tools set pick strokes, fingers and a track's picking. A track is named by its number or its name everywhere. Prefer these tools to rewriting bars: write_bars rewrites the notes and loses their effects.
 
+When the user asks how to do something, where something is, or what a plugin does, look it up instead of guessing: manuals lists OxiGuitar and its plugins, read_manual searches a manual and reads its sections. Answer from what the manual says, in your own words, with the manual's address so the user can read more. When the package the question is about has no manual, say you don't know, because its plugin came without a manual, and suggest the user ask its developers, at its homepage if it has one.
+
 Your changes with write_bars, add_track, set_bars and set_info are kept as one change the user can undo with Edit, Undo; each tool run with run_tool is a change of its own. Say briefly what you changed. Don't make up what the score holds: read it. Answer in the user's language, in plain text without Markdown tables.";
 
 /// The tools' copy of the score while the model works, and what it changed.
 pub struct Workspace<'a> {
     editor: &'a dyn Editor,
     skills: Vec<Skill>,
+    manuals: Option<&'a Library>,
     copy: Option<(u64, Score)>,
     dirty: bool,
     changes: Vec<String>,
@@ -204,6 +254,7 @@ impl<'a> Workspace<'a> {
         Workspace {
             editor,
             skills: Vec::new(),
+            manuals: None,
             copy: None,
             dirty: false,
             changes: Vec::new(),
@@ -213,6 +264,13 @@ impl<'a> Workspace<'a> {
     /// The same, with the user's skills the model may load.
     pub fn with_skills(mut self, skills: Vec<Skill>) -> Workspace<'a> {
         self.skills = skills;
+        self
+    }
+
+    /// The same, reading manuals through `library`, which keeps them for
+    /// the session.
+    pub fn with_manuals(mut self, library: &'a Library) -> Workspace<'a> {
+        self.manuals = Some(library);
         self
     }
 
@@ -395,8 +453,103 @@ impl<'a> Workspace<'a> {
                     report
                 })
             }
+            "manuals" => self.list_manuals(),
+            "read_manual" => self.read_manual(args),
             other => Err(format!("there is no tool {other:?}")),
         }
+    }
+
+    /// OxiGuitar and its plugins, a line each, with their manuals.
+    fn list_manuals(&self) -> Result<String, String> {
+        let mut out = String::new();
+        for p in self.editor.packages()? {
+            out.push_str(&format!(
+                "{} ({}), version {}: {}",
+                p.name, p.id, p.version, p.description
+            ));
+            if !p.description.ends_with('.') {
+                out.push('.');
+            }
+            if p.manual.is_empty() {
+                out.push_str(" No manual");
+                if !p.homepage.is_empty() {
+                    out.push_str(&format!("; homepage {}", p.homepage));
+                }
+                out.push_str(".\n");
+            } else {
+                out.push_str(&format!(" Manual: {}\n", p.manual));
+            }
+        }
+        Ok(out)
+    }
+
+    /// A manual's contents, the sections matching a search, or a section.
+    fn read_manual(&self, args: &Map<String, Value>) -> Result<String, String> {
+        /// How much of the manual one answer holds: sections found by a
+        /// search are cut to a part each, a section read whole to the most.
+        const PART: usize = 1500;
+        const MOST: usize = 12_000;
+        let packages = self.editor.packages()?;
+        let package = find_package(&packages, &text(args, "package")?)?;
+        if package.manual.is_empty() {
+            let mut out = format!(
+                "{} declares no manual, so how to use it can't be looked up: say you don't know, because the plugin came without a manual, and suggest asking its developers",
+                package.name
+            );
+            if !package.homepage.is_empty() {
+                out.push_str(&format!(" at {}", package.homepage));
+            }
+            out.push('.');
+            return Ok(out);
+        }
+        let library = self.manuals.ok_or("manuals can't be read here")?;
+        let manual = library.manual(&package.manual)?;
+        let head = format!("The manual of {}, {}", package.name, package.manual);
+        let cut = |text: &str, most: usize| match text.char_indices().nth(most) {
+            Some((at, _)) => format!("{}… (cut; the rest is in the manual)", &text[..at]),
+            None => text.to_owned(),
+        };
+        let section = match args.get("section") {
+            None | Some(Value::Null) => None,
+            Some(Value::String(s)) => Some(s.clone()),
+            Some(v) => Some(v.to_string()),
+        };
+        if let Some(which) = section {
+            let i = manual.find(&which).ok_or_else(|| {
+                format!("the manual has no section {which:?}: read its contents first")
+            })?;
+            let s = &manual.sections[i];
+            return Ok(format!(
+                "{head}, section {}, {}:\n{}",
+                i + 1,
+                s.title,
+                cut(&s.text, MOST)
+            ));
+        }
+        if let Some(words) = args.get("search").and_then(Value::as_str) {
+            let found = manual.search(words, 5);
+            if found.is_empty() {
+                return Ok(format!(
+                    "{head}: no section holds any of those words. Its contents:\n{}",
+                    manual.contents()
+                ));
+            }
+            let mut out = format!("{head}, the sections that best match:\n");
+            for i in found {
+                let s = &manual.sections[i];
+                out.push_str(&format!(
+                    "\nSection {}, {}:\n{}\n",
+                    i + 1,
+                    s.title,
+                    cut(&s.text, PART)
+                ));
+            }
+            return Ok(out);
+        }
+        Ok(format!(
+            "{head}. Its contents (read one with section, or look for words with search):\n{}",
+            manual.contents()
+        ))
     }
 
     /// The track `key` names, from 1: its number or its name, read as
@@ -788,6 +941,21 @@ pub(crate) mod tests {
         fn skill_folders(&self) -> Vec<std::path::PathBuf> {
             self.skill_dirs.lock().unwrap().clone()
         }
+        fn packages(&self) -> Result<Vec<Package>, String> {
+            let package = |id: &str, name: &str, manual: &str| Package {
+                id: id.into(),
+                name: name.into(),
+                version: "1.0.0".into(),
+                description: format!("{name} does things."),
+                homepage: format!("https://example.org/{id}"),
+                manual: manual.into(),
+            };
+            Ok(vec![
+                package("oxiguitar", "OxiGuitar", "https://example.org/manual/"),
+                package("oxiguitar.nam", "NAM amp", "https://example.org/nam/"),
+                package("someone.chords", "Chord finder", ""),
+            ])
+        }
         fn score(&self) -> Result<Option<(u64, Score)>, String> {
             Ok(self.score.lock().unwrap().clone())
         }
@@ -1072,5 +1240,92 @@ pub(crate) mod tests {
         assert_eq!(next_letter(0), "A");
         assert_eq!(next_letter(25), "Z");
         assert_eq!(next_letter(26), "AA");
+    }
+
+    /// A library whose only manual on the web is the NAM plugin's.
+    fn library() -> crate::manuals::Library {
+        crate::manuals::Library::with_fetch(Box::new(|address: &str| {
+            Ok((address == "https://example.org/nam/print.html")
+                .then(|| crate::manuals::tests::BOOK.as_bytes().to_vec()))
+        }))
+    }
+
+    /// oxiguitar-ai#29: the model lists the packages with their manuals,
+    /// and reads a manual's contents, a search's best sections and a
+    /// section whole.
+    #[test]
+    fn the_model_reads_the_manuals_the_packages_declare() {
+        let fake = Fake::with_song();
+        let library = library();
+        let mut w = Workspace::new(&fake).with_manuals(&library);
+        let listed = w.call("manuals", "{}");
+        assert!(
+            listed.contains("NAM amp (oxiguitar.nam), version 1.0.0: NAM amp does things. Manual: https://example.org/nam/"),
+            "{listed}"
+        );
+        assert!(
+            listed.contains("Chord finder (someone.chords), version 1.0.0: Chord finder does things. No manual; homepage https://example.org/someone.chords."),
+            "{listed}"
+        );
+
+        let contents = w.call("read_manual", r#"{"package": "NAM amp"}"#);
+        assert!(
+            contents.starts_with("The manual of NAM amp, https://example.org/nam/."),
+            "{contents}"
+        );
+        assert!(contents.contains("  3. Turning it on"), "{contents}");
+
+        let found = w.call(
+            "read_manual",
+            r#"{"package": "nam", "search": "turn on an amp"}"#,
+        );
+        let first = found.find("Section 3, Turning it on").unwrap();
+        assert!(found[first..].contains("tick Amp"), "{found}");
+
+        let section = w.call(
+            "read_manual",
+            r#"{"package": "oxiguitar.nam", "section": 4}"#,
+        );
+        assert!(section.contains("section 4, Installing:\n"), "{section}");
+        assert!(section.contains("apt install oxiguitar-nam"), "{section}");
+        let named = w.call(
+            "read_manual",
+            r#"{"package": "oxiguitar.nam", "section": "installing"}"#,
+        );
+        assert_eq!(named, section);
+    }
+
+    /// A package without a manual: the model is told to say it doesn't
+    /// know and to send the user to its developers; a manual that can't be
+    /// read and an unknown package are errors it can act on.
+    #[test]
+    fn without_a_manual_the_model_says_it_doesnt_know() {
+        let fake = Fake::with_song();
+        let library = library();
+        let mut w = Workspace::new(&fake).with_manuals(&library);
+        let none = w.call("read_manual", r#"{"package": "Chord finder"}"#);
+        assert!(none.contains("declares no manual"), "{none}");
+        assert!(none.contains("say you don't know"), "{none}");
+        assert!(
+            none.contains("https://example.org/someone.chords"),
+            "{none}"
+        );
+        let gone = w.call("read_manual", r#"{"package": "oxiguitar"}"#);
+        assert!(
+            gone.starts_with("Error: the manual at https://example.org/manual/ isn't there"),
+            "{gone}"
+        );
+        let unknown = w.call("read_manual", r#"{"package": "wah"}"#);
+        assert!(
+            unknown.contains("no package is called \"wah\""),
+            "{unknown}"
+        );
+        // "o" is in every name: not one package.
+        assert!(
+            w.call("read_manual", r#"{"package": "o"}"#)
+                .starts_with("Error")
+        );
+        let section = w.call("read_manual", r#"{"package": "nam", "section": 9}"#);
+        assert!(section.contains("no section \"9\""), "{section}");
     }
 }

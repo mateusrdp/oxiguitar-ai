@@ -31,6 +31,14 @@ While the model works, the paper plane becomes a square: click it, or press **Es
 
 The bars, tracks, bar settings and title the model writes in one answer are one change, named "AI: …"; each tool it runs (palm-muting, an amp, a track's volume) is a change of its own. **Edit → Undo** takes them back.
 
+## Ask how to do something
+
+Ask where something is or how to do something, in OxiGuitar or in any plugin you have: "how do I turn on an amp for the lead guitar?", "where does OxiGuitar keep my sound sets?", "what does the wah plugin do?". The model looks it up in the manual of OxiGuitar or of that plugin, reads the parts that fit and answers from them, with the manual's address so you can read on.
+
+Each plugin says where its manual is. A plugin that doesn't is one the model can't explain: it says it doesn't know, because the plugin came without a manual, and suggests asking the plugin's developers.
+
+Manuals are read on the web, from the address each package gives, the first time the model needs one, and kept until OxiGuitar closes. They are the newest manuals, which may describe a newer version than the one you have.
+
 ## Skills: your own habits
 
 A skill is a note of your own that the model reads when it fits: how you like a blues shuffle written, that you never want the top string in a bass line, a rule such as "answer in Portuguese". You write it once and every chat can use it. It matters most with a model on your computer, which doesn't know your habits and has little room to spare.
@@ -77,7 +85,7 @@ Small local models call tools less reliably and write weaker music than large ho
 
 ## Your data
 
-A server on your own computer is used at once. Before anything goes to a server anywhere else, the chat asks, naming the server. Only what you type and what the model reads of the score is sent, and only when you send a question. OxiGuitar itself never connects anywhere. This plugin does, as you set it up.
+A server on your own computer is used at once. Before anything goes to a server anywhere else, the chat asks, naming the server. Only what you type and what the model reads of the score is sent, and only when you send a question. Reading a manual asks the manual's site for its page and sends nothing else. OxiGuitar itself never connects anywhere. This plugin does, as you set it up.
 
 Keys are stored as typed in OxiGuitar's `settings.json`, or read from an environment variable you name instead.
 

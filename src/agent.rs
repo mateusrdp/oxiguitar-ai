@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use oxiguitar_plugin::serde_json::{Value, json};
 
 use crate::client::Client;
+use crate::manuals::Library;
 use crate::settings::Settings;
 use crate::skills::{self, Skill};
 use crate::tools::{self, Editor, Workspace};
@@ -82,9 +83,19 @@ impl Conversation {
 pub struct Shared {
     conversation: Mutex<Conversation>,
     stop: Mutex<Arc<AtomicBool>>,
+    /// The manuals read so far, kept for the session.
+    manuals: Library,
 }
 
 impl Shared {
+    /// The same, reading manuals through `manuals`: a stand-in in tests.
+    pub fn with_manuals(manuals: Library) -> Shared {
+        Shared {
+            manuals,
+            ..Shared::default()
+        }
+    }
+
     /// The conversation, locked.
     pub fn lock(&self) -> MutexGuard<'_, Conversation> {
         self.conversation
@@ -204,7 +215,9 @@ fn turn(
         }
     }
     let skills = loaded.skills;
-    let mut work = Workspace::new(editor).with_skills(skills.clone());
+    let mut work = Workspace::new(editor)
+        .with_skills(skills.clone())
+        .with_manuals(&shared.manuals);
     let steps = settings.max_steps.clamp(1, 100);
     let mut finished = false;
     for _ in 0..steps {
@@ -369,6 +382,14 @@ pub fn describe(name: &str, arguments: &str) -> String {
         "get_selection" => "Looked at the selection".to_owned(),
         "select" => format!("Selected {}", bars(n("first_bar"), n("last_bar"))),
         "list_tools" => "Listed OxiGuitar's tools".to_owned(),
+        "manuals" => "Listed the manuals".to_owned(),
+        "read_manual" => {
+            let package = a.get("package").and_then(Value::as_str).unwrap_or_default();
+            match a.get("search").and_then(Value::as_str) {
+                Some(words) => format!("Looked for \"{words}\" in the manual of {package}"),
+                None => format!("Read the manual of {package}"),
+            }
+        }
         "run_tool" => format!(
             "Ran the tool \"{}\"",
             a.get("tool").and_then(Value::as_str).unwrap_or_default()
@@ -665,6 +686,14 @@ mod tests {
         assert_eq!(
             describe("use_skill", r#"{"name": "blues"}"#),
             "Read the skill \"blues\""
+        );
+        assert_eq!(
+            describe("read_manual", r#"{"package": "NAM", "search": "amp"}"#),
+            "Looked for \"amp\" in the manual of NAM"
+        );
+        assert_eq!(
+            describe("read_manual", r#"{"package": "NAM", "section": 2}"#),
+            "Read the manual of NAM"
         );
         assert_eq!(describe("nope", "x"), "Used nope");
     }
