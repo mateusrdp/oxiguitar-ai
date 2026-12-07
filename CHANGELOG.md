@@ -4,6 +4,8 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-07
+
 ### Added
 
 - **The assistant knows the manuals** (#29). Ask where something is or how to do something in OxiGuitar or any plugin you have, and the model looks it up in that package's manual, read on the web from where the package says it is, and answers from it with the manual's address. A plugin that declares no manual is one it says it can't explain, pointing you to its developers. New tools for the model: `manuals` and `read_manual`. Needs OxiGuitar 0.29 (plugin interface 3.3).
