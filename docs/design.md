@@ -39,7 +39,23 @@ The issue asks for a way to use skills, important with local models, so the user
 - **Read at each question**, so edits apply at once and nothing is cached or watched.
 - Skills go to the server with the chat, so the privacy rule covers them: a server away from this computer gets them only once allowed.
 
-## Later, maybe
+## Manuals (mateusrdp/oxiguitar-ai#29, 6 Dec 2026)
+
+The issue: the assistant answers where things are and how to do them, in OxiGuitar and in every plugin, from each installed package's manual; every plugin declares its homepage and its manual; without a manual, the assistant says it doesn't know and points to the developers.
+
+Decided by Mateus (6 Dec 2026): manuals are read **online**, from where each package's manifest says its manual is; every repository declares it.
+
+- OxiGuitar 0.29 (interface 3.3, mateusrdp/oxiguitar#405) gives the manifest a `manual` key and plugins `Host::packages`: OxiGuitar first, then every plugin in use, each with its description, homepage and manual. `Editor::packages` is the tools' side.
+- `manuals.rs`: a manual is read in one request, from mdBook's `print.html` beside its address (every chapter on one page; our manuals are all mdBook books) or, when that isn't there, from the address itself. html2text (on html5ever) turns the HTML into lines; a line starting with `#` is a heading unless it is in a code block. The sections are kept in the `Library` in `Shared` for the session; a manual that couldn't be read is tried again next time.
+- Tools: `manuals` lists the packages; `read_manual` gives the contents, the five sections best matching a search (each cut to 1500 characters), or one section whole (cut at 12,000). The search counts whole words starting with each word asked for, three-letter words and longer, a word in a title thrice.
+- The instructions tell the model to look things up rather than guess, to give the manual's address, and, for a package without a manual, to say it doesn't know and send the user to its developers.
+
+Chosen by me, open to change:
+
+- **No permission question for a manual's site.** Reading a manual sends only the request for the page, nothing of the user's; the privacy rule's question is about sending the conversation and the score. The README and the manual say so.
+- **The whole book in one request**, not page by page: one request per manual a session, and the search sees every chapter.
+- **Section numbers, not links to pages**, in the answers: the whole-book page holds no page addresses, so the model gives the manual's address.
+
 
 - Skills from the chat ("save this as a skill"), and a skills page in AI Settings listing what was found.
 

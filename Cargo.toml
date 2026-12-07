@@ -1,7 +1,7 @@
 [package]
 name = "oxiguitar-ai-plugin"
 description = "The OxiGuitar AI plugin: a chat with a language model, local or hosted, that reads and writes the score and runs OxiGuitar's tools."
-version = "0.6.0"
+version = "0.6.1"
 edition = "2024"
 # Rust from rustup, raised only when something needs it (CONTRIBUTING.md).
 rust-version = "1.99"
@@ -21,27 +21,29 @@ oxp = []
 
 [dependencies]
 # The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
-# crates.io. At the commit of mateusrdp/oxiguitar#373 for its automation
-# helpers (tracks named as OxiGuitar's tools name them) until a release
-# has them; the plugin still asks for interface 3.0, so it loads on
-# OxiGuitar 0.25 and later.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+# crates.io. At the tag of OxiGuitar 0.29.0 (interface 3.3, the packages and
+# their manuals); the plugin asks for interface 3.3.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 serde = { version = "1", features = ["derive"] }
 # The local time each message of the chat shows: the standard library has
 # no time zones, and jiff reads the system's (chrono is flagged unmaintained
 # by RustSec, RUSTSEC-2026-0543, which cargo-deny fails on).
-jiff = "0.2"
+jiff = "1"
 # HTTP to the model's server (the OpenAI chat completions protocol). Pure
 # Rust but for TLS's cryptography: rustls with ring, the mature provider
 # (the pure-Rust ones are experimental), and Mozilla's root certificates
 # built in (webpki-roots). A server on this computer needs no TLS.
 ureq = { version = "3.5", default-features = false, features = ["rustls"] }
+# The manuals' pages as text, cut at their headings (oxiguitar-ai#29): a
+# mature HTML parser (html5ever's) and renderer that marks code blocks, so
+# a comment in one isn't taken for a heading.
+html2text = "0.17"
 
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", rev = "6416c1ab4f4ecbee7dbf22279902cc8dcbcde863" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.

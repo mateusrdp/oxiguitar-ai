@@ -1,12 +1,13 @@
 {
-  "interface": "3.0",
+  "interface": "3.3",
   "id": "oxiguitar.ai",
   "name": "AI assistant",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "A chat with a language model, on this computer (llama.cpp, Ollama, LM Studio) or hosted (OpenAI, Anthropic, Gemini, any OpenAI-compatible server), that reads and writes the score and runs OxiGuitar's tools.",
   "authors": ["Mateus Rocha de Paula", "The OxiGuitar contributors"],
   "license": "GPL-3.0-or-later",
   "homepage": "https://github.com/mateusrdp/oxiguitar-ai",
+  "manual": "https://mateusrdp.github.io/oxiguitar-ai/",
   "ui": "ui/ai.slint",
   "views": [
     { "id": "chat", "component": "Chat", "place": "right", "title": "AI" },
