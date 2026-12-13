@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 1,
+  "algorithm": "louvain",
+  "totalFiles": 44,
+  "totalBatches": 4,
+  "exportsByPath": {
+    "scripts/test-all.py": [
+      "Out",
+      "resolved",
+      "run_capture",
+      "stream",
+      "load_suite",
+      "host_triple",
+      "this_os",
+      "this_arch",
+      "applies_here",
+      "why_not_here",
+      "repository",
+      "sha256_of",
+      "describe_corpus",
+      "exe_key",
+      "package_name",
+      "Cargo",
+      "run_stage",
+      "run_setup",
+      "parse_features",
+      "matches",
+      "check_features",
+      "version_key",
+      "latest_core_tag",
+      "exe",
+      "cargo_target_dir",
+      "cargo_with_progress",
+      "cache_dir",
+      "prepare_core",
+      "core_reads_archives",
+      "pack_plugin",
+      "build_plugin_files",
+      "run_contract",
+      "info_text",
+      "plugin_names",
+      "fetch_readers",
+      "corpus_through_core",
+      "env_info",
+      "read_corpus_reports",
+      "tail",
+      "write_summary",
+      "main"
+    ],
+    "src/agent.rs": [
+      "Entry",
+      "Line",
+      "Conversation",
+      "push",
+      "last",
+      "Shared",
+      "with_manuals",
+      "lock",
+      "stop",
+      "clear",
+      "system",
+      "ask",
+      "describe"
+    ],
+    "src/client.rs": [
+      "ToolCall",
+      "Completion",
+      "message",
+      "Client",
+      "new",
+      "models",
+      "complete",
+      "server_error",
+      "parse_models",
+      "parse_whole",
+      "Fed",
+      "Events",
+      "feed",
+      "finish"
+    ],
+    "src/lib.rs": [
+      "AiPlugin"
+    ],
+    "src/links.rs": [
+      "open"
+    ],
+    "src/manuals.rs": [
+      "Manual",
+      "Section",
+      "from_html",
+      "contents",
+      "search",
+      "find",
+      "whole_book",
+      "fetch",
+      "Library",
+      "with_fetch",
+      "manual"
+    ],
+    "src/notation.rs": [
+      "pitch_name",
+      "parse_pitch",
+      "duration_code",
+      "parse_duration",
+      "length",
+      "beat_text",
+      "voice_effects",
+      "voice_text",
+      "key_name",
+      "parse_key",
+      "program_name",
+      "overview",
+      "read_bars",
+      "Written",
+      "write_bars",
+      "add_bar",
+      "empty_bar",
+      "tempo_at_start"
+    ],
+    "src/settings.rs": [
+      "Preset",
+      "preset",
+      "Settings",
+      "from_json",
+      "from_map",
+      "to_map",
+      "load",
+      "to_json",
+      "apply_preset",
+      "url",
+      "server",
+      "is_local",
+      "may_send",
+      "key",
+      "headers",
+      "temperature",
+      "max_tokens"
+    ],
+    "src/skills.rs": [
+      "Skill",
+      "Loaded",
+      "parse",
+      "load",
+      "prompt",
+      "find"
+    ],
+    "src/tools.rs": [
+      "Editor",
+      "definitions",
+      "Workspace",
+      "new",
+      "with_skills",
+      "with_manuals",
+      "flush",
+      "call",
+      "describe_selection"
+    ],
+    "src/ui/chat.rs": [
+      "Chat",
+      "visible",
+      "properties",
+      "new",
+      "show",
+      "callback"
+    ],
+    "src/ui/mod.rs": [],
+    "src/ui/settings_window.rs": [
+      "property_names",
+      "SettingsWindow",
+      "new",
+      "open",
+      "shown",
+      "callback",
+      "finish"
+    ],
+    "tests/contract.rs": [],
+    "ui/ai.slint": []
+  },
+  "batches": [
+    {
+      "batchIndex": 1,
+      "files": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "language": "yaml",
+          "sizeLines": 174,
+          "fileCategory": "infra"
+        },
+        {
+          "path": ".github/workflows/docs.yml",
+          "language": "yaml",
+          "sizeLines": 89,
+          "fileCategory": "infra"
+        },
+        {
+          "path": ".github/workflows/publish.yml",
+          "language": "yaml",
+          "sizeLines": 28,
+          "fileCategory": "infra"
+        },
+        {
+          "path": ".github/workflows/release.yml",
+          "language": "yaml",
+          "sizeLines": 39,
+          "fileCategory": "infra"
+        }
+      ],
+      "batchImportData": {
+        ".github/workflows/ci.yml": [],
+        ".github/workflows/docs.yml": [],
+        ".github/workflows/publish.yml": [],
+        ".github/workflows/release.yml": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "CHANGELOG.md",
+          "language": "markdown",
+          "sizeLines": 81,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "CLAUDE.md",
+          "language": "markdown",
+          "sizeLines": 35,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "language": "markdown",
+          "sizeLines": 24,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "Cargo.toml",
+          "language": "toml",
+          "sizeLines": 69,
+          "fileCategory": "config"
+        },
+        {
+          "path": "README.md",
+          "language": "markdown",
+          "sizeLines": 60,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "build-oxp.sh",
+          "language": "shell",
+          "sizeLines": 78,
+          "fileCategory": "script"
+        },
+        {
+          "path": "clippy.toml",
+          "language": "toml",
+          "sizeLines": 5,
+          "fileCategory": "config"
+        },
+        {
+          "path": "deny.toml",
+          "language": "toml",
+          "sizeLines": 67,
+          "fileCategory": "config"
+        },
+        {
+          "path": "manifest.json",
+          "language": "json",
+          "sizeLines": 21,
+          "fileCategory": "config"
+        },
+        {
+          "path": "rustfmt.toml",
+          "language": "toml",
+          "sizeLines": 3,
+          "fileCategory": "config"
+        }
+      ],
+      "batchImportData": {
+        "CHANGELOG.md": [],
+        "CLAUDE.md": [],
+        "CONTRIBUTING.md": [],
+        "Cargo.toml": [],
+        "README.md": [],
+        "build-oxp.sh": [],
+        "clippy.toml": [],
+        "deny.toml": [],
+        "manifest.json": [],
+        "rustfmt.toml": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "docs/manual/src/README.md",
+          "language": "markdown",
+          "sizeLines": 23,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/SUMMARY.md",
+          "language": "markdown",
+          "sizeLines": 11,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/credits.md",
+          "language": "markdown",
+          "sizeLines": 33,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/features.md",
+          "language": "markdown",
+          "sizeLines": 25,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/how-it-works.md",
+          "language": "markdown",
+          "sizeLines": 29,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/install.md",
+          "language": "markdown",
+          "sizeLines": 60,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/requirements.md",
+          "language": "markdown",
+          "sizeLines": 13,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/testing.md",
+          "language": "markdown",
+          "sizeLines": 52,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/src/use-cases.md",
+          "language": "markdown",
+          "sizeLines": 100,
+          "fileCategory": "docs"
+        }
+      ],
+      "batchImportData": {
+        "docs/manual/src/README.md": [],
+        "docs/manual/src/SUMMARY.md": [],
+        "docs/manual/src/credits.md": [],
+        "docs/manual/src/features.md": [],
+        "docs/manual/src/how-it-works.md": [],
+        "docs/manual/src/install.md": [],
+        "docs/manual/src/requirements.md": [],
+        "docs/manual/src/testing.md": [],
+        "docs/manual/src/use-cases.md": []
+      },
+      "neighborMap": {}
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
+          "path": ".github/dependabot.yml",
+          "language": "yaml",
+          "sizeLines": 23,
+          "fileCategory": "config"
+        },
+        {
+          "path": ".github/pull_request_template.md",
+          "language": "markdown",
+          "sizeLines": 14,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/design.md",
+          "language": "markdown",
+          "sizeLines": 67,
+          "fileCategory": "docs"
+        },
+        {
+          "path": "docs/manual/book.toml",
+          "language": "toml",
+          "sizeLines": 19,
+          "fileCategory": "config"
+        },
+        {
+          "path": "scripts/apt-install.sh",
+          "language": "shell",
+          "sizeLines": 140,
+          "fileCategory": "script"
+        },
+        {
+          "path": "scripts/test-all.py",
+          "language": "python",
+          "sizeLines": 1393,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/agent.rs",
+          "language": "rust",
+          "sizeLines": 721,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/client.rs",
+          "language": "rust",
+          "sizeLines": 480,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/lib.rs",
+          "language": "rust",
+          "sizeLines": 169,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/links.rs",
+          "language": "rust",
+          "sizeLines": 70,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/manuals.rs",
+          "language": "rust",
+          "sizeLines": 389,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/notation.rs",
+          "language": "rust",
+          "sizeLines": 1158,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/settings.rs",
+          "language": "rust",
+          "sizeLines": 553,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/skills.rs",
+          "language": "rust",
+          "sizeLines": 351,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/tools.rs",
+          "language": "rust",
+          "sizeLines": 1331,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/chat.rs",
+          "language": "rust",
+          "sizeLines": 281,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/mod.rs",
+          "language": "rust",
+          "sizeLines": 8,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/settings_window.rs",
+          "language": "rust",
+          "sizeLines": 526,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/contract.rs",
+          "language": "rust",
+          "sizeLines": 121,
+          "fileCategory": "code"
+        },
+        {
+          "path": "tests/suite.json",
+          "language": "json",
+          "sizeLines": 6,
+          "fileCategory": "config"
+        },
+        {
+          "path": "ui/ai.slint",
+          "language": "slint",
+          "sizeLines": 660,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        ".github/dependabot.yml": [],
+        ".github/pull_request_template.md": [],
+        "docs/design.md": [],
+        "docs/manual/book.toml": [],
+        "scripts/apt-install.sh": [],
+        "scripts/test-all.py": [],
+        "src/agent.rs": [],
+        "src/client.rs": [],
+        "src/lib.rs": [],
+        "src/links.rs": [],
+        "src/manuals.rs": [],
+        "src/notation.rs": [],
+        "src/settings.rs": [],
+        "src/skills.rs": [],
+        "src/tools.rs": [],
+        "src/ui/chat.rs": [],
+        "src/ui/mod.rs": [],
+        "src/ui/settings_window.rs": [],
+        "tests/contract.rs": [],
+        "tests/suite.json": [],
+        "ui/ai.slint": []
+      },
+      "neighborMap": {}
+    }
+  ]
+}

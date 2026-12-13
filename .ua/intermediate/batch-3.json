@@ -1,0 +1,272 @@
+{
+  "nodes": [
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's first page: what the plugin adds (a chat with a language model in a tab of its own, reading the score, writing into it, running OxiGuitar's tools and answering questions), that it is an early plugin installed on purpose, and a short lesson — what a language model is, how tool calling gives it hands, local versus hosted models and what each costs in privacy and capability, and why a model that reads music as text is better at structure than taste.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "mdBook's table of contents for the manual: the introduction (README.md) followed by How to use it, Architecture and strategy, Requirements and assumptions, Installing, Features and their tests, Testing and Credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "table-of-contents"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "The credits: the code the plugin is built on (OxiGuitar's plugin SDK and test host, ureq, Rustls, ring, webpki-roots, serde and serde_json, html2text on html5ever, jiff, Rust) with authors, licences and what each does here; the standard it speaks (OpenAI's chat completions with tool calling); the tools it is built with (mdBook, cargo-deny); and thanks to the people who build open model servers.",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature of the plugin and the tests that check it, one row each: the automation tools, the chat tab, any chat completions server, presets and the address, keys and headers, the privacy question, reading and writing the score, running OxiGuitar's tools, one answer one Undo, the conversation, the manuals, skills, mistakes as sentences, the settings window, the views compiling and the working plugin file — each naming the cargo test functions that check it. scripts/test-all.py fails when a feature names no test or names a test that doesn't exist.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture and strategy: the plugin is a tab and a settings window, both its own Slint views (ui/ai.slint) — the core holds nothing of it — and everything the model does goes through the interface's score changes and tool calls. One protocol, OpenAI's chat completions, with every part of the address its own saved setting; HTTP by ureq with rustls and Mozilla's roots. The model may run tools and move the selection but not use the File menu. It lists the current limitations (a compact text notation without effects, small local models, no saved conversation, no audio), what was left out on purpose (running a model inside OxiGuitar, being on by default, the File menu, provider-specific protocols), and where a reader can help.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "type": "document",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install the plugin: from a release (a zip per system, .deb, .rpm, Flatpak, per-user Windows installer, macOS .pkg and SHA256SUMS), by copying ai.oxp into the plugins folder (its path per system, plus the macOS quarantine command), from the signed apt and dnf repositories on GitHub Pages (the package oxiguitar-ai), or as a Flatpak extension when OxiGuitar runs sandboxed.",
+      "tags": [
+        "documentation",
+        "manual",
+        "installation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs and assumes: OxiGuitar (the page names 0.25 or later, plugin interface 3.0 — the versions README and Cargo.toml name are newer), a language model server on the user's computer or hosted, and Windows, macOS or Linux. It assumes the user supplies the server, the model and any key, that a tool-calling model is needed beyond a plain conversation, and that the model's output is a suggestion to listen to and undo.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to test the repository: one command, python3 scripts/test-all.py, on anyone's machine. It runs every Rust test, checks the plugin against the newest OxiGuitar release (fetched once per release into a shared cache, building oxiguitar-cli and oxiguitar-plugin-test and running the contract on the built plugin file), and verifies the Features page against the tests. It says what the run produces (summary.md, test-all.log, exit codes), how to report a failure, the options (--release, --ignore-rust-version, --core, --out) and that a new feature comes with its tests and a Features-page row.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin: setting it up (start a server or get a key, choose a preset in AI Settings, adjust host, port, key and model), asking (the AI tab, Enter to send, Shift + Enter for a new line, Stop while the model works, one answer one Undo), what to ask for (music, scores, routine work through OxiGuitar's and the plugins' tools, effects and settings by name), asking how to do something (the manuals, read on the web), skills (the skills folder, NAME.md or NAME/SKILL.md, the header with name, description and always, the 64 KiB and 64-skill limits, the user's folder winning), which model to pick, what leaves the computer, and the Flatpak's network override.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/ai.slint",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/notation.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/notation.rs",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:ui/ai.slint",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    }
+  ]
+}
