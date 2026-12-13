@@ -1,0 +1,292 @@
+{
+  "nodes": [
+    {
+      "id": "config:Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest for oxiguitar-ai-plugin v0.6.1: Rust edition 2024 with MSRV 1.99, GPL-3.0-or-later, publish = false (nothing of this goes on crates.io), an ordinary library that becomes ai.oxp with --features oxp --crate-type cdylib. The SDK (oxiguitar-plugin) and the test crates (oxiguitar-plugin-test, oxiguitar-host) are git dependencies on OxiGuitar's tag v0.29.0; the rest is serde, jiff 1 (the chat's clock times), ureq 3.5 with rustls (HTTP) and html2text (the manuals' pages as text). Lints deny unsafe and warn on missing docs; the release profile uses thin LTO, one codegen unit and stripped symbols, keeping panic = unwind so a panic is reported instead of closing OxiGuitar.",
+      "tags": [
+        "configuration",
+        "rust",
+        "cargo",
+        "dependencies"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "A Cargo plugin keeps its own [workspace] so it builds wherever the folder is copied; the oxp feature plus crate-type switch is how the same crate is a testable library and a shippable cdylib."
+    },
+    {
+      "id": "config:clippy.toml",
+      "type": "config",
+      "name": "clippy.toml",
+      "filePath": "clippy.toml",
+      "summary": "Clippy's configuration: the minimum supported Rust version (1.99, matching Cargo.toml and ci.yml's MSRV), and unwrap, expect, panic and indexing-slicing allowed inside tests, where they read better than the alternatives.",
+      "tags": [
+        "configuration",
+        "clippy",
+        "linting",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "type": "config",
+      "name": "deny.toml",
+      "filePath": "deny.toml",
+      "summary": "The cargo-deny configuration: CI fails on any dependency whose licence is not on the allow-list (GPL, LGPL, MPL and the like, all GPL-3.0-compatible), on known security advisories (yanked crates denied), or on crates from unknown sources. The graph covers all features across the six targets the plugin is built and shipped for, so dependencies no build compiles (such as libfuzzer-sys under cfg(fuzzing)) are not counted.",
+      "tags": [
+        "configuration",
+        "licensing",
+        "security",
+        "cargo-deny"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:manifest.json",
+      "type": "config",
+      "name": "manifest.json",
+      "filePath": "manifest.json",
+      "summary": "What OxiGuitar reads to load the plugin: interface 3.3, id oxiguitar.ai, name \"AI assistant\", version 0.6.1, GPL-3.0-or-later, the homepage and the manual's web address. It declares the UI (ui/ai.slint) and two views — chat (component Chat, placed right, titled \"AI\") and settings (component SettingsWindow, a window) — the score event it follows, the skills folder it shares with the host, and one tool of its own, AI Settings…, in OxiGuitar's Plugins menu.",
+      "tags": [
+        "configuration",
+        "plugin-manifest",
+        "slint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "type": "config",
+      "name": "rustfmt.toml",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt's configuration: edition 2024, a 100-column maximum width, and field-init shorthand on.",
+      "tags": [
+        "configuration",
+        "formatting",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "The plugin's changelog, in Keep a Changelog 1.1.0 format with Semantic Versioning: an [Unreleased] section (a serde_json security fix) above released versions, newest first — 0.6.1 (the assistant knows the manuals, SDK at tag v0.29.0), 0.6.0 (every OxiGuitar feature within reach as a tool), 0.5.1 (the chat fills its tab) and earlier.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "The standing rules for working on this repository with Claude: read claude/START-HERE.md first; libraries exactly as published (no forks or patches); never commit the corpus; no telemetry, uploads or downloads by the app; no emojis and no commit trailers; develop is where work lands and only the maintainer merges to main and tags; nothing goes on crates.io — the SDK is a git dependency on a tag; Rust 1.99 from rustup; every feature comes with its tests and a row on the manual's Features page in the same PR, checked with scripts/test-all.py.",
+      "tags": [
+        "documentation",
+        "ai-workflow",
+        "rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: branch from develop and open pull requests against it (main holds released work, merged by the maintainer only); feature branches are squash-merged; CI must be green, with ci-success summing up every job. Every feature has tests and a row on the manual's Features page naming them, and scripts/test-all.py must pass before opening a pull request. Contributors keep the copyright on what they contribute.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "pull-request"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "The plugin's front page: a chat with a language model in a tab of its own (ai.oxp, id oxiguitar.ai) that reads the open score, writes notes and tracks into it, runs OxiGuitar's tools and answers the user. It covers tool calling in plain words, the servers that speak OpenAI's chat completions (Ollama, llama.cpp, LM Studio locally; OpenAI, Anthropic, Google, OpenRouter hosted), what the model can do (read and write the score in a text notation, run the core's and plugins' tools, one answer one Undo), the manuals it reads (#29), skills (#10), what leaves the computer and when it asks first, the Flatpak's network override, installing from releases, building and testing (cargo test, build-oxp.sh, scripts/test-all.py), and the credits.",
+      "tags": [
+        "documentation",
+        "overview",
+        "readme"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:build-oxp.sh",
+      "type": "file",
+      "name": "build-oxp.sh",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system it runs on: dist/ai-VERSION-SYSTEM-ARCH.oxp. It compiles with cargo rustc --locked --release --features oxp --crate-type cdylib, packs the library, manifest.json and the ui and assets folders into the .oxp with pack(), and on macOS builds both processors and joins them into one universal file with lipo. .github/workflows/release.yml runs it on each system.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:build-oxp.sh:pack",
+      "type": "function",
+      "name": "pack",
+      "filePath": "build-oxp.sh",
+      "lineRange": [
+        34,
+        48
+      ],
+      "summary": "Packs a plugin file (mateusrdp/oxiguitar#347): an uncompressed ustar tar archive holding the manifest as manifest.json first, the compiled library second as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders beside the manifest when there are any. It stages everything in a temporary folder and sets COPYFILE_DISABLE so macOS's tar adds no ._ files.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp",
+        "shell"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/ai.slint",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/design.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1.0
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:ui/ai.slint",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1.0
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Continuous integration for every push and pull request: formatting, clippy and rustdoc on the MSRV (1.99), the test suite over a six-system matrix (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS, plus a Linux MSRV leg), a cargo-deny licence and advisory check, and a Features-page check via scripts/test-all.py --features-only on every leg. The rust job gates the rest on a Cargo.toml being present; ci-success sums up every other job and is the check branch protection requires.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "testing",
+        "linting"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "GitHub Actions run jobs in parallel and steps sequentially within a job; a matrix multiplies one job across systems, failing test output is rewritten into ::error annotations so it can be read without the job log, and a single ci-success job is the one check branch protection requires."
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "type": "pipeline",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the AI assistant plugin manual with mdBook v0.5.4, pinned by SHA-256, from docs/manual; the build fails on any mdBook WARN or ERROR and checks internal links, so a pull request that touches the manual shows broken links before the merge. On pushes to main it publishes to GitHub Pages (mateusrdp.github.io/oxiguitar-ai/), and it can be run by hand.",
+      "tags": [
+        "ci",
+        "documentation",
+        "mdbook",
+        "github-pages"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Pinning a tool by version and checksum makes the documentation build reproducible; deploying only from main keeps feature-branch doc builds from publishing."
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "type": "pipeline",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release: it delegates to the shared workflow mateusrdp/oxiguitar-packages/.github/workflows/plugin-publish.yml@main with the plugin name ai, passing the PACKAGES_TOKEN and WINGET_TOKEN secrets; the winget package id is commented out for now. On a release with no secrets nothing is sent and the run says so.",
+      "tags": [
+        "ci",
+        "release",
+        "publishing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: it delegates to the shared workflow mateusrdp/oxiguitar-packages/.github/workflows/plugin-release.yml@main, which runs build-oxp.sh on Linux (x86_64, ARM64), Windows (x86_64, ARM64) and macOS and makes a zip per target, a .deb and .rpm (oxiguitar-ai), a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and pushes to develop or main the files stay under the run for 14 days as ~dev test builds; on a pushed v* tag it makes a DRAFT release, and publishing that draft starts publish.yml. It does not re-run the tests (ci.yml has).",
+      "tags": [
+        "ci",
+        "release",
+        "packaging"
+      ],
+      "complexity": "moderate"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    }
+  ]
+}
