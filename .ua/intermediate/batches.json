@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "algorithm": "louvain",
   "totalFiles": 44,
-  "totalBatches": 4,
+  "totalBatches": 7,
   "exportsByPath": {
     "scripts/test-all.py": [
       "Out",
@@ -181,6 +181,465 @@
       "batchIndex": 1,
       "files": [
         {
+          "path": "src/client.rs",
+          "language": "rust",
+          "sizeLines": 480,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/settings.rs",
+          "language": "rust",
+          "sizeLines": 553,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/chat.rs",
+          "language": "rust",
+          "sizeLines": 281,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/mod.rs",
+          "language": "rust",
+          "sizeLines": 8,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/ui/settings_window.rs",
+          "language": "rust",
+          "sizeLines": 526,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/client.rs": [
+          "src/settings.rs"
+        ],
+        "src/settings.rs": [],
+        "src/ui/chat.rs": [
+          "src/agent.rs",
+          "src/settings.rs",
+          "src/tools.rs"
+        ],
+        "src/ui/mod.rs": [
+          "src/ui/chat.rs",
+          "src/ui/settings_window.rs"
+        ],
+        "src/ui/settings_window.rs": [
+          "src/client.rs",
+          "src/settings.rs"
+        ]
+      },
+      "neighborMap": {
+        "src/client.rs": [
+          {
+            "path": "src/agent.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Entry",
+              "Line",
+              "Conversation",
+              "push",
+              "last",
+              "Shared",
+              "with_manuals",
+              "lock",
+              "stop",
+              "clear",
+              "system",
+              "ask",
+              "describe"
+            ]
+          },
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          }
+        ],
+        "src/settings.rs": [
+          {
+            "path": "src/agent.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Entry",
+              "Line",
+              "Conversation",
+              "push",
+              "last",
+              "Shared",
+              "with_manuals",
+              "lock",
+              "stop",
+              "clear",
+              "system",
+              "ask",
+              "describe"
+            ]
+          },
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          }
+        ],
+        "src/ui/chat.rs": [
+          {
+            "path": "src/agent.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Entry",
+              "Line",
+              "Conversation",
+              "push",
+              "last",
+              "Shared",
+              "with_manuals",
+              "lock",
+              "stop",
+              "clear",
+              "system",
+              "ask",
+              "describe"
+            ]
+          },
+          {
+            "path": "src/tools.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Editor",
+              "definitions",
+              "Workspace",
+              "new",
+              "with_skills",
+              "with_manuals",
+              "flush",
+              "call",
+              "describe_selection"
+            ]
+          }
+        ],
+        "src/ui/mod.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 2,
+      "files": [
+        {
+          "path": "src/agent.rs",
+          "language": "rust",
+          "sizeLines": 721,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/manuals.rs",
+          "language": "rust",
+          "sizeLines": 389,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/skills.rs",
+          "language": "rust",
+          "sizeLines": 351,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/tools.rs",
+          "language": "rust",
+          "sizeLines": 1331,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/agent.rs": [
+          "src/client.rs",
+          "src/manuals.rs",
+          "src/settings.rs",
+          "src/skills.rs",
+          "src/tools.rs"
+        ],
+        "src/manuals.rs": [],
+        "src/skills.rs": [],
+        "src/tools.rs": [
+          "src/manuals.rs",
+          "src/skills.rs"
+        ]
+      },
+      "neighborMap": {
+        "src/agent.rs": [
+          {
+            "path": "src/client.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "ToolCall",
+              "Completion",
+              "message",
+              "Client",
+              "new",
+              "models",
+              "complete",
+              "server_error",
+              "parse_models",
+              "parse_whole",
+              "Fed",
+              "Events",
+              "feed",
+              "finish"
+            ]
+          },
+          {
+            "path": "src/settings.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "Preset",
+              "preset",
+              "Settings",
+              "from_json",
+              "from_map",
+              "to_map",
+              "load",
+              "to_json",
+              "apply_preset",
+              "url",
+              "server",
+              "is_local",
+              "may_send",
+              "key",
+              "headers",
+              "temperature",
+              "max_tokens"
+            ]
+          },
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          },
+          {
+            "path": "src/ui/chat.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "Chat",
+              "visible",
+              "properties",
+              "new",
+              "show",
+              "callback"
+            ]
+          }
+        ],
+        "src/manuals.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          }
+        ],
+        "src/skills.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          }
+        ],
+        "src/tools.rs": [
+          {
+            "path": "src/lib.rs",
+            "batchIndex": 3,
+            "symbols": [
+              "AiPlugin"
+            ]
+          },
+          {
+            "path": "src/ui/chat.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "Chat",
+              "visible",
+              "properties",
+              "new",
+              "show",
+              "callback"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 3,
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "language": "rust",
+          "sizeLines": 169,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/links.rs",
+          "language": "rust",
+          "sizeLines": 70,
+          "fileCategory": "code"
+        },
+        {
+          "path": "src/notation.rs",
+          "language": "rust",
+          "sizeLines": 1158,
+          "fileCategory": "code"
+        }
+      ],
+      "batchImportData": {
+        "src/lib.rs": [
+          "src/agent.rs",
+          "src/client.rs",
+          "src/links.rs",
+          "src/manuals.rs",
+          "src/notation.rs",
+          "src/settings.rs",
+          "src/skills.rs",
+          "src/tools.rs",
+          "src/ui/mod.rs"
+        ],
+        "src/links.rs": [],
+        "src/notation.rs": []
+      },
+      "neighborMap": {
+        "src/lib.rs": [
+          {
+            "path": "src/agent.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Entry",
+              "Line",
+              "Conversation",
+              "push",
+              "last",
+              "Shared",
+              "with_manuals",
+              "lock",
+              "stop",
+              "clear",
+              "system",
+              "ask",
+              "describe"
+            ]
+          },
+          {
+            "path": "src/client.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "ToolCall",
+              "Completion",
+              "message",
+              "Client",
+              "new",
+              "models",
+              "complete",
+              "server_error",
+              "parse_models",
+              "parse_whole",
+              "Fed",
+              "Events",
+              "feed",
+              "finish"
+            ]
+          },
+          {
+            "path": "src/manuals.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Manual",
+              "Section",
+              "from_html",
+              "contents",
+              "search",
+              "find",
+              "whole_book",
+              "fetch",
+              "Library",
+              "with_fetch",
+              "manual"
+            ]
+          },
+          {
+            "path": "src/settings.rs",
+            "batchIndex": 1,
+            "symbols": [
+              "Preset",
+              "preset",
+              "Settings",
+              "from_json",
+              "from_map",
+              "to_map",
+              "load",
+              "to_json",
+              "apply_preset",
+              "url",
+              "server",
+              "is_local",
+              "may_send",
+              "key",
+              "headers",
+              "temperature",
+              "max_tokens"
+            ]
+          },
+          {
+            "path": "src/skills.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Skill",
+              "Loaded",
+              "parse",
+              "load",
+              "prompt",
+              "find"
+            ]
+          },
+          {
+            "path": "src/tools.rs",
+            "batchIndex": 2,
+            "symbols": [
+              "Editor",
+              "definitions",
+              "Workspace",
+              "new",
+              "with_skills",
+              "with_manuals",
+              "flush",
+              "call",
+              "describe_selection"
+            ]
+          },
+          {
+            "path": "src/ui/mod.rs",
+            "batchIndex": 1,
+            "symbols": []
+          }
+        ]
+      }
+    },
+    {
+      "batchIndex": 4,
+      "files": [
+        {
           "path": ".github/workflows/ci.yml",
           "language": "yaml",
           "sizeLines": 174,
@@ -214,12 +673,12 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 2,
+      "batchIndex": 5,
       "files": [
         {
           "path": "CHANGELOG.md",
           "language": "markdown",
-          "sizeLines": 81,
+          "sizeLines": 82,
           "fileCategory": "docs"
         },
         {
@@ -292,7 +751,7 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 3,
+      "batchIndex": 6,
       "files": [
         {
           "path": "docs/manual/src/README.md",
@@ -363,7 +822,7 @@
       "neighborMap": {}
     },
     {
-      "batchIndex": 4,
+      "batchIndex": 7,
       "files": [
         {
           "path": ".github/dependabot.yml",
@@ -402,78 +861,6 @@
           "fileCategory": "code"
         },
         {
-          "path": "src/agent.rs",
-          "language": "rust",
-          "sizeLines": 721,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/client.rs",
-          "language": "rust",
-          "sizeLines": 480,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/lib.rs",
-          "language": "rust",
-          "sizeLines": 169,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/links.rs",
-          "language": "rust",
-          "sizeLines": 70,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/manuals.rs",
-          "language": "rust",
-          "sizeLines": 389,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/notation.rs",
-          "language": "rust",
-          "sizeLines": 1158,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/settings.rs",
-          "language": "rust",
-          "sizeLines": 553,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/skills.rs",
-          "language": "rust",
-          "sizeLines": 351,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/tools.rs",
-          "language": "rust",
-          "sizeLines": 1331,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/ui/chat.rs",
-          "language": "rust",
-          "sizeLines": 281,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/ui/mod.rs",
-          "language": "rust",
-          "sizeLines": 8,
-          "fileCategory": "code"
-        },
-        {
-          "path": "src/ui/settings_window.rs",
-          "language": "rust",
-          "sizeLines": 526,
-          "fileCategory": "code"
-        },
-        {
           "path": "tests/contract.rs",
           "language": "rust",
           "sizeLines": 121,
@@ -499,18 +886,6 @@
         "docs/manual/book.toml": [],
         "scripts/apt-install.sh": [],
         "scripts/test-all.py": [],
-        "src/agent.rs": [],
-        "src/client.rs": [],
-        "src/lib.rs": [],
-        "src/links.rs": [],
-        "src/manuals.rs": [],
-        "src/notation.rs": [],
-        "src/settings.rs": [],
-        "src/skills.rs": [],
-        "src/tools.rs": [],
-        "src/ui/chat.rs": [],
-        "src/ui/mod.rs": [],
-        "src/ui/settings_window.rs": [],
         "tests/contract.rs": [],
         "tests/suite.json": [],
         "ui/ai.slint": []

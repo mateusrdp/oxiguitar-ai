@@ -1,6 +1,5 @@
 {
-  "scriptCompleted": true,
-  "contentDigest": "8cebb1549fea72903d941299a692bf9b3edaeb51150c02ebc1c88dfa3b6c44bc",
+  "contentDigest": "5eb4ee2169ee68e448bb56591f7ab2aca1526ce9d5bdb0c0de8f3ead853919a9",
   "files": [
     {
       "path": ".github/dependabot.yml",
@@ -41,7 +40,7 @@
     {
       "path": "CHANGELOG.md",
       "language": "markdown",
-      "sizeLines": 81,
+      "sizeLines": 82,
       "fileCategory": "docs"
     },
     {
@@ -271,24 +270,85 @@
   "filteredByIgnore": 0,
   "estimatedComplexity": "moderate",
   "failures": [],
-  "stats": {
-    "filesScanned": 44,
-    "byCategory": {
-      "config": 8,
-      "docs": 15,
-      "infra": 4,
-      "script": 2,
-      "code": 15
-    },
-    "byLanguage": {
-      "yaml": 5,
-      "markdown": 15,
-      "toml": 5,
-      "shell": 2,
-      "json": 2,
-      "python": 1,
-      "rust": 13,
-      "slint": 1
-    }
-  }
+  "importMap": {
+    ".github/dependabot.yml": [],
+    ".github/pull_request_template.md": [],
+    ".github/workflows/ci.yml": [],
+    ".github/workflows/docs.yml": [],
+    ".github/workflows/publish.yml": [],
+    ".github/workflows/release.yml": [],
+    "CHANGELOG.md": [],
+    "CLAUDE.md": [],
+    "CONTRIBUTING.md": [],
+    "Cargo.toml": [],
+    "README.md": [],
+    "build-oxp.sh": [],
+    "clippy.toml": [],
+    "deny.toml": [],
+    "docs/design.md": [],
+    "docs/manual/book.toml": [],
+    "docs/manual/src/README.md": [],
+    "docs/manual/src/SUMMARY.md": [],
+    "docs/manual/src/credits.md": [],
+    "docs/manual/src/features.md": [],
+    "docs/manual/src/how-it-works.md": [],
+    "docs/manual/src/install.md": [],
+    "docs/manual/src/requirements.md": [],
+    "docs/manual/src/testing.md": [],
+    "docs/manual/src/use-cases.md": [],
+    "manifest.json": [],
+    "rustfmt.toml": [],
+    "scripts/apt-install.sh": [],
+    "scripts/test-all.py": [],
+    "src/agent.rs": [
+      "src/client.rs",
+      "src/manuals.rs",
+      "src/settings.rs",
+      "src/skills.rs",
+      "src/tools.rs"
+    ],
+    "src/client.rs": [
+      "src/settings.rs"
+    ],
+    "src/lib.rs": [
+      "src/agent.rs",
+      "src/client.rs",
+      "src/links.rs",
+      "src/manuals.rs",
+      "src/notation.rs",
+      "src/settings.rs",
+      "src/skills.rs",
+      "src/tools.rs",
+      "src/ui/mod.rs"
+    ],
+    "src/links.rs": [],
+    "src/manuals.rs": [],
+    "src/notation.rs": [],
+    "src/settings.rs": [],
+    "src/skills.rs": [],
+    "src/tools.rs": [
+      "src/manuals.rs",
+      "src/skills.rs"
+    ],
+    "src/ui/chat.rs": [
+      "src/agent.rs",
+      "src/settings.rs",
+      "src/tools.rs"
+    ],
+    "src/ui/mod.rs": [
+      "src/ui/chat.rs",
+      "src/ui/settings_window.rs"
+    ],
+    "src/ui/settings_window.rs": [
+      "src/client.rs",
+      "src/settings.rs"
+    ],
+    "tests/contract.rs": [],
+    "tests/suite.json": [],
+    "ui/ai.slint": []
+  },
+  "name": "oxiguitar-ai",
+  "description": "No description available",
+  "languages": [],
+  "frameworks": []
 }
