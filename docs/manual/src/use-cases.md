@@ -14,7 +14,7 @@
 
 Open the **AI** tab on the right, type in the box at the bottom and press **Enter**, or click the paper plane beside the box. Ask about the song, or for a change: "write a bass line for bars 1 to 8", "fit every bar to its time signature", "transpose the whole song down a whole step".
 
-![The AI tab: a question in blue on the left, the model's answer in green on the right, each with its time, and a new question in the box at the bottom with the send and clear buttons beside it](images/ai-tab.png)
+![The AI tab: a question in blue on the left, the model's answer in green on the right, each with its time, and the box to type in with the send and clear buttons beside it beside it](images/ai-chat.png)
 
 The conversation fills the tab. What you wrote is blue, on the left; what the model says is green, on the right, with the tools it used in smaller type and problems in red. Each message shows the time it was written. You can select any text in it and copy it with **Ctrl + C** or the right-click menu.
 
