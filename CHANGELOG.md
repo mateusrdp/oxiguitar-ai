@@ -10,6 +10,7 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 - Screenshots retaken in the dark theme, with the current window: the AI Settings window in the README and the manual.
 - Screenshots retaken in the dark theme, with the current window: the AI tab.
 - The README's and the manual's pictures of a conversation, in the dark theme (the manual's now its own file, ai-chat.png, instead of reusing the empty AI tab's).
+- Fewer needless copies: clones the compiler doesn't need, and conversions that only cloned, are gone; the settings' comment no longer speaks of older versions.
 
 ### Security
 

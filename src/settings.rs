@@ -122,8 +122,8 @@ pub fn preset(id: &str) -> &'static Preset {
     PRESETS.iter().find(|p| p.id == id).unwrap_or(&PRESETS[0])
 }
 
-/// What the plugin keeps. Every field has a default, so settings written
-/// by an older version, or edited by hand, still read.
+/// What the plugin keeps. Every field has a default, so settings edited by
+/// hand, with a field left out, still read.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -416,7 +416,7 @@ mod tests {
         assert_eq!(from_env.key(), path.trim());
         let unset = Settings {
             api_key_env: "OXIGUITAR_AI_NO_SUCH_VARIABLE".into(),
-            ..typed.clone()
+            ..typed
         };
         assert_eq!(unset.key(), "typed");
     }
