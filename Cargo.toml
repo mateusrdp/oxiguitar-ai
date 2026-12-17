@@ -20,10 +20,10 @@ crate-type = ["lib"]
 oxp = []
 
 [dependencies]
-# The SDK, from OxiGuitar's repository; nothing of OxiGuitar's is on
-# crates.io. At the tag of OxiGuitar 0.29.0 (interface 3.3, the packages and
-# their manuals); the plugin asks for interface 3.3.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+# The SDK, from OxiGuitar's repository at the tag of its newest release
+# (the plugin interface manifest.json asks for). Nothing of OxiGuitar's is
+# on crates.io.
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
 serde = { version = "1", features = ["derive"] }
 # The local time each message of the chat shows: the standard library has
 # no time zones, and jiff reads the system's (chrono is flagged unmaintained
@@ -42,8 +42,8 @@ html2text = "0.17"
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.0" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.
