@@ -4,6 +4,8 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-20
+
 ### Changed
 
 - **OxiGuitar's SDK v0.29.3** (from v0.29.0). The README and the manual's Requirements say OxiGuitar 0.29 or later, without the notes on what older releases of the plugin needed; the Cargo.toml comments no longer tell the SDK's history. Dependencies updated in Cargo.lock.
