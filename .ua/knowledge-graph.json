@@ -1,0 +1,4980 @@
+{
+  "version": "1.0.0",
+  "project": {
+    "name": "oxiguitar-ai",
+    "languages": [
+      "json",
+      "markdown",
+      "python",
+      "rust",
+      "shell",
+      "slint",
+      "toml",
+      "yaml"
+    ],
+    "frameworks": [
+      "Slint"
+    ],
+    "description": "The AI assistant plugin for OxiGuitar: a chat with a language model, on this computer (llama.cpp, Ollama, LM Studio) or hosted (OpenAI, Anthropic, Google, any OpenAI-compatible server), that reads and writes the open score, runs OxiGuitar's tools and answers the user, in a chat tab of its own with an AI Settings window. Shipped as ai.oxp, built against the OxiGuitar plugin SDK and loaded by OxiGuitar 0.29+.",
+    "analyzedAt": "2026-12-14T13:01:26.995Z",
+    "gitCommitHash": "8a65c695a45c46028a359b52ca7484769d22cb1c"
+  },
+  "nodes": [
+    {
+      "id": "pipeline:.github/workflows/ci.yml",
+      "type": "pipeline",
+      "name": "ci.yml",
+      "filePath": ".github/workflows/ci.yml",
+      "summary": "Continuous integration for every push and pull request: formatting, clippy and rustdoc on the MSRV (1.99), the test suite over a six-system matrix (Linux x86_64 and ARM64, Windows x86_64 and ARM64, macOS, plus a Linux MSRV leg), a cargo-deny licence and advisory check, and a Features-page check via scripts/test-all.py --features-only on every leg. The rust job gates the rest on a Cargo.toml being present; ci-success sums up every other job and is the check branch protection requires.",
+      "tags": [
+        "ci",
+        "github-actions",
+        "testing",
+        "linting"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "GitHub Actions run jobs in parallel and steps sequentially within a job; a matrix multiplies one job across systems, failing test output is rewritten into ::error annotations so it can be read without the job log, and a single ci-success job is the one check branch protection requires."
+    },
+    {
+      "id": "pipeline:.github/workflows/docs.yml",
+      "type": "pipeline",
+      "name": "docs.yml",
+      "filePath": ".github/workflows/docs.yml",
+      "summary": "Builds the AI assistant plugin manual with mdBook v0.5.4, pinned by SHA-256, from docs/manual; the build fails on any mdBook WARN or ERROR and checks internal links, so a pull request that touches the manual shows broken links before the merge. On pushes to main it publishes to GitHub Pages (mateusrdp.github.io/oxiguitar-ai/), and it can be run by hand.",
+      "tags": [
+        "ci",
+        "documentation",
+        "mdbook",
+        "github-pages"
+      ],
+      "complexity": "simple",
+      "languageNotes": "Pinning a tool by version and checksum makes the documentation build reproducible; deploying only from main keeps feature-branch doc builds from publishing."
+    },
+    {
+      "id": "pipeline:.github/workflows/publish.yml",
+      "type": "pipeline",
+      "name": "publish.yml",
+      "filePath": ".github/workflows/publish.yml",
+      "summary": "Tells the package repositories and winget when the maintainer publishes a release: it delegates to the shared workflow mateusrdp/oxiguitar-packages/.github/workflows/plugin-publish.yml@main with the plugin name ai, passing the PACKAGES_TOKEN and WINGET_TOKEN secrets; the winget package id is commented out for now. On a release with no secrets nothing is sent and the run says so.",
+      "tags": [
+        "ci",
+        "release",
+        "publishing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "pipeline:.github/workflows/release.yml",
+      "type": "pipeline",
+      "name": "release.yml",
+      "filePath": ".github/workflows/release.yml",
+      "summary": "Test builds and releases: it delegates to the shared workflow mateusrdp/oxiguitar-packages/.github/workflows/plugin-release.yml@main, which runs build-oxp.sh on Linux (x86_64, ARM64), Windows (x86_64, ARM64) and macOS and makes a zip per target, a .deb and .rpm (oxiguitar-ai), a per-user Windows installer, a macOS .pkg and SHA256SUMS. On pull requests and pushes to develop or main the files stay under the run for 14 days as ~dev test builds; on a pushed v* tag it makes a DRAFT release, and publishing that draft starts publish.yml. It does not re-run the tests (ci.yml has).",
+      "tags": [
+        "ci",
+        "release",
+        "packaging"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:Cargo.toml",
+      "type": "config",
+      "name": "Cargo.toml",
+      "filePath": "Cargo.toml",
+      "summary": "The crate manifest for oxiguitar-ai-plugin v0.6.1: Rust edition 2024 with MSRV 1.99, GPL-3.0-or-later, publish = false (nothing of this goes on crates.io), an ordinary library that becomes ai.oxp with --features oxp --crate-type cdylib. The SDK (oxiguitar-plugin) and the test crates (oxiguitar-plugin-test, oxiguitar-host) are git dependencies on OxiGuitar's tag v0.29.0; the rest is serde, jiff 1 (the chat's clock times), ureq 3.5 with rustls (HTTP) and html2text (the manuals' pages as text). Lints deny unsafe and warn on missing docs; the release profile uses thin LTO, one codegen unit and stripped symbols, keeping panic = unwind so a panic is reported instead of closing OxiGuitar.",
+      "tags": [
+        "configuration",
+        "rust",
+        "cargo",
+        "dependencies"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "A Cargo plugin keeps its own [workspace] so it builds wherever the folder is copied; the oxp feature plus crate-type switch is how the same crate is a testable library and a shippable cdylib."
+    },
+    {
+      "id": "config:clippy.toml",
+      "type": "config",
+      "name": "clippy.toml",
+      "filePath": "clippy.toml",
+      "summary": "Clippy's configuration: the minimum supported Rust version (1.99, matching Cargo.toml and ci.yml's MSRV), and unwrap, expect, panic and indexing-slicing allowed inside tests, where they read better than the alternatives.",
+      "tags": [
+        "configuration",
+        "clippy",
+        "linting",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:deny.toml",
+      "type": "config",
+      "name": "deny.toml",
+      "filePath": "deny.toml",
+      "summary": "The cargo-deny configuration: CI fails on any dependency whose licence is not on the allow-list (GPL, LGPL, MPL and the like, all GPL-3.0-compatible), on known security advisories (yanked crates denied), or on crates from unknown sources. The graph covers all features across the six targets the plugin is built and shipped for, so dependencies no build compiles (such as libfuzzer-sys under cfg(fuzzing)) are not counted.",
+      "tags": [
+        "configuration",
+        "licensing",
+        "security",
+        "cargo-deny"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:manifest.json",
+      "type": "config",
+      "name": "manifest.json",
+      "filePath": "manifest.json",
+      "summary": "What OxiGuitar reads to load the plugin: interface 3.3, id oxiguitar.ai, name \"AI assistant\", version 0.6.1, GPL-3.0-or-later, the homepage and the manual's web address. It declares the UI (ui/ai.slint) and two views — chat (component Chat, placed right, titled \"AI\") and settings (component SettingsWindow, a window) — the score event it follows, the skills folder it shares with the host, and one tool of its own, AI Settings…, in OxiGuitar's Plugins menu.",
+      "tags": [
+        "configuration",
+        "plugin-manifest",
+        "slint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "config:rustfmt.toml",
+      "type": "config",
+      "name": "rustfmt.toml",
+      "filePath": "rustfmt.toml",
+      "summary": "rustfmt's configuration: edition 2024, a 100-column maximum width, and field-init shorthand on.",
+      "tags": [
+        "configuration",
+        "formatting",
+        "rust"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CLAUDE.md",
+      "type": "document",
+      "name": "CLAUDE.md",
+      "filePath": "CLAUDE.md",
+      "summary": "The standing rules for working on this repository with Claude: read claude/START-HERE.md first; libraries exactly as published (no forks or patches); never commit the corpus; no telemetry, uploads or downloads by the app; no emojis and no commit trailers; develop is where work lands and only the maintainer merges to main and tags; nothing goes on crates.io — the SDK is a git dependency on a tag; Rust 1.99 from rustup; every feature comes with its tests and a row on the manual's Features page in the same PR, checked with scripts/test-all.py.",
+      "tags": [
+        "documentation",
+        "ai-workflow",
+        "rules"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CONTRIBUTING.md",
+      "type": "document",
+      "name": "CONTRIBUTING.md",
+      "filePath": "CONTRIBUTING.md",
+      "summary": "How to contribute: branch from develop and open pull requests against it (main holds released work, merged by the maintainer only); feature branches are squash-merged; CI must be green, with ci-success summing up every job. Every feature has tests and a row on the manual's Features page naming them, and scripts/test-all.py must pass before opening a pull request. Contributors keep the copyright on what they contribute.",
+      "tags": [
+        "documentation",
+        "contributing",
+        "pull-request"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "README.md",
+      "summary": "The plugin's front page: a chat with a language model in a tab of its own (ai.oxp, id oxiguitar.ai) that reads the open score, writes notes and tracks into it, runs OxiGuitar's tools and answers the user. It covers tool calling in plain words, the servers that speak OpenAI's chat completions (Ollama, llama.cpp, LM Studio locally; OpenAI, Anthropic, Google, OpenRouter hosted), what the model can do (read and write the score in a text notation, run the core's and plugins' tools, one answer one Undo), the manuals it reads (#29), skills (#10), what leaves the computer and when it asks first, the Flatpak's network override, installing from releases, building and testing (cargo test, build-oxp.sh, scripts/test-all.py), and the credits.",
+      "tags": [
+        "documentation",
+        "overview",
+        "readme"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:build-oxp.sh",
+      "type": "file",
+      "name": "build-oxp.sh",
+      "filePath": "build-oxp.sh",
+      "summary": "Builds the plugin's release file for the system it runs on: dist/ai-VERSION-SYSTEM-ARCH.oxp. It compiles with cargo rustc --locked --release --features oxp --crate-type cdylib, packs the library, manifest.json and the ui and assets folders into the .oxp with pack(), and on macOS builds both processors and joins them into one universal file with lipo. .github/workflows/release.yml runs it on each system.",
+      "tags": [
+        "build",
+        "packaging",
+        "shell",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:build-oxp.sh:pack",
+      "type": "function",
+      "name": "pack",
+      "filePath": "build-oxp.sh",
+      "lineRange": [
+        34,
+        48
+      ],
+      "summary": "Packs a plugin file (mateusrdp/oxiguitar#347): an uncompressed ustar tar archive holding the manifest as manifest.json first, the compiled library second as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders beside the manifest when there are any. It stages everything in a temporary folder and sets COPYFILE_DISABLE so macOS's tar adds no ._ files.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp",
+        "shell"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/README.md",
+      "type": "document",
+      "name": "README.md",
+      "filePath": "docs/manual/src/README.md",
+      "summary": "The manual's first page: what the plugin adds (a chat with a language model in a tab of its own, reading the score, writing into it, running OxiGuitar's tools and answering questions), that it is an early plugin installed on purpose, and a short lesson — what a language model is, how tool calling gives it hands, local versus hosted models and what each costs in privacy and capability, and why a model that reads music as text is better at structure than taste.",
+      "tags": [
+        "documentation",
+        "manual",
+        "overview"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/SUMMARY.md",
+      "type": "document",
+      "name": "SUMMARY.md",
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "summary": "mdBook's table of contents for the manual: the introduction (README.md) followed by How to use it, Architecture and strategy, Requirements and assumptions, Installing, Features and their tests, Testing and Credits.",
+      "tags": [
+        "documentation",
+        "manual",
+        "table-of-contents"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/credits.md",
+      "type": "document",
+      "name": "credits.md",
+      "filePath": "docs/manual/src/credits.md",
+      "summary": "The credits: the code the plugin is built on (OxiGuitar's plugin SDK and test host, ureq, Rustls, ring, webpki-roots, serde and serde_json, html2text on html5ever, jiff, Rust) with authors, licences and what each does here; the standard it speaks (OpenAI's chat completions with tool calling); the tools it is built with (mdBook, cargo-deny); and thanks to the people who build open model servers.",
+      "tags": [
+        "documentation",
+        "manual",
+        "credits",
+        "licensing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/features.md",
+      "type": "document",
+      "name": "features.md",
+      "filePath": "docs/manual/src/features.md",
+      "summary": "Every feature of the plugin and the tests that check it, one row each: the automation tools, the chat tab, any chat completions server, presets and the address, keys and headers, the privacy question, reading and writing the score, running OxiGuitar's tools, one answer one Undo, the conversation, the manuals, skills, mistakes as sentences, the settings window, the views compiling and the working plugin file — each naming the cargo test functions that check it. scripts/test-all.py fails when a feature names no test or names a test that doesn't exist.",
+      "tags": [
+        "documentation",
+        "manual",
+        "features",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/how-it-works.md",
+      "type": "document",
+      "name": "how-it-works.md",
+      "filePath": "docs/manual/src/how-it-works.md",
+      "summary": "The architecture and strategy: the plugin is a tab and a settings window, both its own Slint views (ui/ai.slint) — the core holds nothing of it — and everything the model does goes through the interface's score changes and tool calls. One protocol, OpenAI's chat completions, with every part of the address its own saved setting; HTTP by ureq with rustls and Mozilla's roots. The model may run tools and move the selection but not use the File menu. It lists the current limitations (a compact text notation without effects, small local models, no saved conversation, no audio), what was left out on purpose (running a model inside OxiGuitar, being on by default, the File menu, provider-specific protocols), and where a reader can help.",
+      "tags": [
+        "documentation",
+        "manual",
+        "architecture"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/install.md",
+      "type": "document",
+      "name": "install.md",
+      "filePath": "docs/manual/src/install.md",
+      "summary": "How to install the plugin: from a release (a zip per system, .deb, .rpm, Flatpak, per-user Windows installer, macOS .pkg and SHA256SUMS), by copying ai.oxp into the plugins folder (its path per system, plus the macOS quarantine command), from the signed apt and dnf repositories on GitHub Pages (the package oxiguitar-ai), or as a Flatpak extension when OxiGuitar runs sandboxed.",
+      "tags": [
+        "documentation",
+        "manual",
+        "installation"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/requirements.md",
+      "type": "document",
+      "name": "requirements.md",
+      "filePath": "docs/manual/src/requirements.md",
+      "summary": "What the plugin needs and assumes: OxiGuitar (the page names 0.25 or later, plugin interface 3.0 — the versions README and Cargo.toml name are newer), a language model server on the user's computer or hosted, and Windows, macOS or Linux. It assumes the user supplies the server, the model and any key, that a tool-calling model is needed beyond a plain conversation, and that the model's output is a suggestion to listen to and undo.",
+      "tags": [
+        "documentation",
+        "manual",
+        "requirements"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/manual/src/testing.md",
+      "type": "document",
+      "name": "testing.md",
+      "filePath": "docs/manual/src/testing.md",
+      "summary": "How to test the repository: one command, python3 scripts/test-all.py, on anyone's machine. It runs every Rust test, checks the plugin against the newest OxiGuitar release (fetched once per release into a shared cache, building oxiguitar-cli and oxiguitar-plugin-test and running the contract on the built plugin file), and verifies the Features page against the tests. It says what the run produces (summary.md, test-all.log, exit codes), how to report a failure, the options (--release, --ignore-rust-version, --core, --out) and that a new feature comes with its tests and a Features-page row.",
+      "tags": [
+        "documentation",
+        "manual",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "document:docs/manual/src/use-cases.md",
+      "type": "document",
+      "name": "use-cases.md",
+      "filePath": "docs/manual/src/use-cases.md",
+      "summary": "How to use the plugin: setting it up (start a server or get a key, choose a preset in AI Settings, adjust host, port, key and model), asking (the AI tab, Enter to send, Shift + Enter for a new line, Stop while the model works, one answer one Undo), what to ask for (music, scores, routine work through OxiGuitar's and the plugins' tools, effects and settings by name), asking how to do something (the manuals, read on the web), skills (the skills folder, NAME.md or NAME/SKILL.md, the header with name, description and always, the 64 KiB and 64-skill limits, the user's folder winning), which model to pick, what leaves the computer, and the Flatpak's network override.",
+      "tags": [
+        "documentation",
+        "manual",
+        "usage"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:scripts/test-all.py:Cargo",
+      "type": "class",
+      "name": "Cargo",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        312,
+        469
+      ],
+      "summary": "Drives cargo for the Rust half of the run: builds every test binary with cargo test --no-run (learning which package and target each one is from the JSON compiler-artifact messages), lists the tests that would run and the ignored ones, then runs them with --no-fail-fast, parsing results, failure output and crashes as they stream.",
+      "tags": [
+        "cargo",
+        "testing",
+        "rust"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "class:scripts/test-all.py:Out",
+      "type": "class",
+      "name": "Out",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        69,
+        136
+      ],
+      "summary": "The terminal and the log file: every line goes to both, with colour and a redrawn progress bar on a real terminal (or a line every 30 s otherwise), a lock so streamed output from threads stays intact, and ANSI sequences turned on for Windows consoles.",
+      "tags": [
+        "output",
+        "logging",
+        "progress-bar"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/agent.rs:Conversation",
+      "type": "class",
+      "name": "Conversation",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        51,
+        66
+      ],
+      "summary": "The conversation: what the chat shows (lines, oldest first, stamped with their time) and what the model is sent (messages after its instructions), whether the model is running and what it is doing, a generation count so a turn of an earlier (cleared) conversation changes nothing, and a question the user hasn't sent yet because a non-local server wasn't allowed.",
+      "tags": [
+        "agent",
+        "conversation",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/agent.rs:Entry",
+      "type": "class",
+      "name": "Entry",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        25,
+        36
+      ],
+      "summary": "One entry of the conversation: what the user asked (User), what the model said (Assistant), a tool the model used in words (Tool), something that went wrong (Error), or a note from the plugin (Notice — the change kept, steps run out).",
+      "tags": [
+        "agent",
+        "conversation",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/agent.rs:Line",
+      "type": "class",
+      "name": "Line",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        42,
+        47
+      ],
+      "summary": "An entry of the chat and the local time it began, as the chat shows it (\"14:05\"): taken when the entry is made, so a streamed answer keeps the time it started.",
+      "tags": [
+        "agent",
+        "conversation",
+        "timestamp"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/agent.rs:Shared",
+      "type": "class",
+      "name": "Shared",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        83,
+        88
+      ],
+      "summary": "The conversation, shared by the chat tab and the model's thread: the conversation under a mutex (poison-tolerant), the stop flag of the turn in progress, and the manuals read so far, kept for the session.",
+      "tags": [
+        "agent",
+        "shared-state",
+        "threading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/client.rs:Client",
+      "type": "class",
+      "name": "Client",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        72,
+        74
+      ],
+      "summary": "The model's server as the plugin speaks to it: built from the Settings, it sends chat completions requests (whole or streamed) and asks for the models.",
+      "tags": [
+        "client",
+        "http",
+        "protocol"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/client.rs:Completion",
+      "type": "class",
+      "name": "Completion",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        35,
+        40
+      ],
+      "summary": "The model's answer to one request: what it said, and the tools it called, in order.",
+      "tags": [
+        "client",
+        "completion",
+        "protocol"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/client.rs:Events",
+      "type": "class",
+      "name": "Events",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        314,
+        317
+      ],
+      "summary": "The server-sent events of a streamed answer, put together: text as it comes, tool calls by their index.",
+      "tags": [
+        "client",
+        "streaming",
+        "sse"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/client.rs:Fed",
+      "type": "class",
+      "name": "Fed",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        302,
+        309
+      ],
+      "summary": "What one line of a stream yielded: text to show (Text), the end (Done), or nothing to show — a part of a tool call, a comment, a blank line (Nothing).",
+      "tags": [
+        "client",
+        "streaming",
+        "enum"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/client.rs:ToolCall",
+      "type": "class",
+      "name": "ToolCall",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        24,
+        31
+      ],
+      "summary": "A tool the model called: its id, which the answer names back, the tool's name, and its arguments as JSON text the model wrote.",
+      "tags": [
+        "client",
+        "tool-call",
+        "protocol"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/lib.rs:AiPlugin",
+      "type": "class",
+      "name": "AiPlugin",
+      "filePath": "src/lib.rs",
+      "lineRange": [
+        48,
+        51
+      ],
+      "summary": "The plugin itself: implements Plugin (start builds the settings, the skills, the chat and the settings window; tool hands out the settings window's tool) and Ui (shown, callback, closed route the views' events), exported through export_plugin!.",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "trait-impl"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/manuals.rs:Library",
+      "type": "class",
+      "name": "Library",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        221,
+        224
+      ],
+      "summary": "The manuals read this session, by address: each manual is read once and kept; a manual that couldn't be read is tried again the next time.",
+      "tags": [
+        "manuals",
+        "cache",
+        "session"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/manuals.rs:Manual",
+      "type": "class",
+      "name": "Manual",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        33,
+        36
+      ],
+      "summary": "One manual, read from the web: its sections, in order.",
+      "tags": [
+        "manuals",
+        "web"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/manuals.rs:Section",
+      "type": "class",
+      "name": "Section",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        40,
+        48
+      ],
+      "summary": "One section of a manual, at its heading: its title, level and text.",
+      "tags": [
+        "manuals",
+        "section"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/notation.rs:Written",
+      "type": "class",
+      "name": "Written",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        728,
+        735
+      ],
+      "summary": "What write_bars produced: the bars it wrote and the changes it names for the undo entry.",
+      "tags": [
+        "notation",
+        "writing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Preset",
+      "type": "class",
+      "name": "Preset",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        17,
+        34
+      ],
+      "summary": "A server the plugin knows: its id in the settings, its name in the settings dialog, and the address and sign-in it fills in — the usual ones (llama.cpp, Ollama, LM Studio, OpenAI, Anthropic, Google, OpenRouter) in PRESETS.",
+      "tags": [
+        "settings",
+        "presets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/settings.rs:Settings",
+      "type": "class",
+      "name": "Settings",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        129,
+        173
+      ],
+      "summary": "The plugin's settings as saved: the preset the user started from, each part of the server's address on its own (scheme, host, port, path, query), the key and its environment variable, the header and more headers, the model, temperature and max tokens, the timeout, and the servers away from this computer the user allowed.",
+      "tags": [
+        "settings",
+        "persistence",
+        "state"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/skills.rs:Loaded",
+      "type": "class",
+      "name": "Loaded",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        55,
+        60
+      ],
+      "summary": "The skills read from the folders, the user's first: of two with one name, the first found is kept.",
+      "tags": [
+        "skills",
+        "loading"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/skills.rs:Skill",
+      "type": "class",
+      "name": "Skill",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        42,
+        51
+      ],
+      "summary": "One skill: its name, the description the model sees at the start, whether it is always in force, and the text the model reads when it loads the skill.",
+      "tags": [
+        "skills",
+        "markdown"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/tools.rs:Editor",
+      "type": "class",
+      "name": "Editor",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        26,
+        45
+      ],
+      "summary": "What the tools reach of OxiGuitar: the host, or a fake in tests — the open score and its revision, the selection, the tracks, and OxiGuitar's own tools to list and run.",
+      "tags": [
+        "tools",
+        "trait",
+        "host-interface"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/tools.rs:Workspace",
+      "type": "class",
+      "name": "Workspace",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        242,
+        249
+      ],
+      "summary": "The tools' copy of the score while the model works, and what it changed: the copy fetched on first use, the names of the changes, and the editor and skills the tools work through.",
+      "tags": [
+        "tools",
+        "workspace",
+        "undo"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "class:src/ui/chat.rs:Chat",
+      "type": "class",
+      "name": "Chat",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        22,
+        26
+      ],
+      "summary": "The chat view: the host, the conversation shared with the model's thread, and the editor the view's actions reach.",
+      "tags": [
+        "ui",
+        "chat",
+        "view"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "class:src/ui/settings_window.rs:SettingsWindow",
+      "type": "class",
+      "name": "SettingsWindow",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        242,
+        245
+      ],
+      "summary": "The AI Settings window's state: the settings as saved, and the draft being edited while the window is open.",
+      "tags": [
+        "ui",
+        "settings",
+        "view"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "config:.github/dependabot.yml",
+      "type": "config",
+      "name": "dependabot.yml",
+      "filePath": ".github/dependabot.yml",
+      "summary": "Dependabot's configuration: weekly version-update pull requests into develop for the Rust crates (package-ecosystem cargo) and the workflows' actions (github-actions), at most five open at a time each. The OxiGuitar crates (SDK, host, model, test kit) are ignored on purpose: they come from a git tag of OxiGuitar's repository, moved by hand with each OxiGuitar release, and Dependabot cannot resolve tags against the crates' own versions.",
+      "tags": [
+        "ci",
+        "dependencies",
+        "dependabot"
+      ],
+      "complexity": "simple",
+      "languageNotes": "GitHub Actions ecosystem config: YAML with package-ecosystem, directory, target-branch, schedule and per-dependency ignore rules."
+    },
+    {
+      "id": "config:docs/manual/book.toml",
+      "type": "config",
+      "name": "book.toml",
+      "filePath": "docs/manual/book.toml",
+      "summary": "mdBook's configuration for the plugin manual: title \"AI assistant plugin manual\", authors, src folder, and the HTML output — git-repository-url and edit-url-template pointing at GitHub (develop branch), light default theme with navy dark, no section labels, and search enabled. Built locally with mdbook build docs/manual; the built book lands in docs/manual/book/, which git ignores.",
+      "tags": [
+        "documentation",
+        "mdbook",
+        "configuration"
+      ],
+      "complexity": "simple",
+      "languageNotes": "TOML read by mdBook v0.5.4 (pinned by docs.yml); [book] and [output.html] tables."
+    },
+    {
+      "id": "config:tests/suite.json",
+      "type": "config",
+      "name": "suite.json",
+      "filePath": "tests/suite.json",
+      "summary": "What scripts/test-all.py runs in this repository: one plugin, ai, shipped as the package oxiguitar-ai-plugin with the library oxiguitar_ai_plugin, under the repository mateusrdp/oxiguitar-ai. The same suite.json layout is used in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "configuration",
+        "test-runner"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:.github/pull_request_template.md",
+      "type": "document",
+      "name": "pull_request_template.md",
+      "filePath": ".github/pull_request_template.md",
+      "summary": "The template GitHub fills a new pull request with: What changed (one or two sentences, linking the issue or roadmap item), How to try it (commands or steps a tester can follow), and a checklist — tests added or updated, docs/CHANGELOG.md/ROADMAP.md updated where relevant, CREDITS.md updated for anything ported or newly depended on, and no test-corpus files added and no network use outside user-started downloads.",
+      "tags": [
+        "documentation",
+        "pull-request",
+        "template"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:docs/design.md",
+      "type": "document",
+      "name": "design.md",
+      "filePath": "docs/design.md",
+      "summary": "The design record for the AI plugin (mateusrdp/oxiguitar#227, as a proof of concept): the decisions Mateus made on 20 Nov 2026 — one protocol (OpenAI's chat completions, which local and hosted servers alike speak), presets filling the address but every part saved on its own, privacy (a server on this computer is used at once, one anywhere else asks first) — then how it works, the skills (mateusrdp/oxiguitar-ai#10) and the manuals (mateusrdp/oxiguitar-ai#29). Its purpose beyond the plugin was to find what the plugin interface still lacked before v1.0 froze it; what it found became interface 1.14 (mateusrdp/oxiguitar#323).",
+      "tags": [
+        "documentation",
+        "design",
+        "architecture"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:scripts/apt-install.sh",
+      "type": "file",
+      "name": "apt-install.sh",
+      "filePath": "scripts/apt-install.sh",
+      "summary": "Installs packages on a GitHub Actions Ubuntu runner without letting a bad mirror fail the job: apt is never stopped for being slow, only for being stuck — its download folders are watched and it is stopped and retried when they stop growing, each retry moves the used mirror to the back of the list, and what a try downloaded stays in apt's cache. The same file in every OxiGuitar repository.",
+      "tags": [
+        "ci",
+        "shell",
+        "apt",
+        "infrastructure"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:scripts/test-all.py",
+      "type": "file",
+      "name": "test-all.py",
+      "filePath": "scripts/test-all.py",
+      "summary": "Runs every test of the repository with one command, on your own corpus: cargo test over the whole workspace with a progress bar, the plugin against the newest release of OxiGuitar (fetched into a shared cache, built, checked with oxiguitar-plugin-test, and corpus files converted through oxiguitar-cli), the extra stages tests/suite.json names, and a check that every feature on the manual's Features page has a test. Writes summary.md, test-all.log and corpus-*.json to target/test-all/<time>/; exit 0 passed, 1 failed, 2 could not start. The same file in every OxiGuitar repository.",
+      "tags": [
+        "testing",
+        "python",
+        "ci",
+        "corpus"
+      ],
+      "complexity": "complex",
+      "languageNotes": "Python 3.8+, standard library only; long-running commands are streamed line by line into the log while a progress bar redraws on the terminal."
+    },
+    {
+      "id": "file:src/agent.rs",
+      "type": "file",
+      "name": "agent.rs",
+      "filePath": "src/agent.rs",
+      "summary": "The conversation and the model's turn: on a thread of the plugin's own (the window never waits for the model), the request goes out with the conversation and the tools; the answer streams into the chat as it comes; every tool the model calls runs and its result goes back, until the model answers without calling one, or the steps run out, or the user stops it. The score's changes are then handed back as one.",
+      "tags": [
+        "agent",
+        "conversation",
+        "threading"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/client.rs",
+      "type": "file",
+      "name": "client.rs",
+      "filePath": "src/client.rs",
+      "summary": "The model's server, spoken to in OpenAI's chat completions protocol: POST {address}/chat/completions with the conversation and the tools the model may call, answered whole or as server-sent events (streaming), and GET {address}/models for the models it has. llama.cpp's server, Ollama, LM Studio, OpenAI, Anthropic's and Google's compatible endpoints and OpenRouter all speak it. The HTTP is ureq's; what crosses is plain JSON (serde_json), parsed here so it is unit-tested without a server.",
+      "tags": [
+        "http",
+        "openai",
+        "protocol",
+        "streaming"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/lib.rs",
+      "type": "file",
+      "name": "lib.rs",
+      "filePath": "src/lib.rs",
+      "summary": "OxiGuitar's AI plugin (mateusrdp/oxiguitar#227, #346, docs/design.md): a chat with a language model in a panel of its own, on this computer (llama.cpp, Ollama, LM Studio) or hosted (OpenAI, Anthropic, Google, OpenRouter, any server speaking OpenAI's chat completions), which reads and writes the open score and runs OxiGuitar's tools, each answer kept as one change the user can undo. Wires the modules (settings, client, notation, skills, manuals, tools, agent, ui, links) and exports AiPlugin through export_plugin!.",
+      "tags": [
+        "plugin",
+        "entry-point",
+        "glue",
+        "tested"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/links.rs",
+      "type": "file",
+      "name": "links.rs",
+      "filePath": "src/links.rs",
+      "summary": "Opening a provider's page for keys in the system's browser, only when the user clicks its link in AI Settings. The plugin never connects anywhere itself: the browser does, as a program of its own, as OxiGuitar's own links do.",
+      "tags": [
+        "links",
+        "browser",
+        "privacy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/manuals.rs",
+      "type": "file",
+      "name": "manuals.rs",
+      "filePath": "src/manuals.rs",
+      "summary": "The manuals of OxiGuitar and its plugins (oxiguitar-ai#29), so the model answers where things are and how to do them from what each package's own manual says. OxiGuitar lists what is installed, each package with the web address of its manual (Host::packages, from the manifests' manual). A manual is read from there when the model first asks for it, cut into its sections at its headings, and kept for the rest of the session. The whole of a manual is read in one request (mdBook's print.html holds every chapter on one page); for any other manual, that page isn't there and the address itself is read.",
+      "tags": [
+        "manuals",
+        "web",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/notation.rs",
+      "type": "file",
+      "name": "notation.rs",
+      "filePath": "src/notation.rs",
+      "summary": "The score as the model reads and writes it: a short text notation of our own, the same both ways, compact enough for a model's context. A bar of one voice is its beats separated by |; a beat is its duration, then what sounds — durations w to x with dots and triplets, rests r, notes as string/fret or by pitch name (C4 is middle C), dead notes, ties, drums by General MIDI key, chords in brackets. Everything here is the plugin's own; OxiGuitar sees only the score it hands back.",
+      "tags": [
+        "notation",
+        "score",
+        "parsing",
+        "text-format"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/settings.rs",
+      "type": "file",
+      "name": "settings.rs",
+      "filePath": "src/settings.rs",
+      "summary": "The plugin's settings, kept by OxiGuitar in settings.json under the plugin's id: where the model's server is (each part of its address on its own, so any of them can be changed), how to sign in, which model, and the servers away from this computer the user allowed. Every server speaks OpenAI's chat completions protocol (POST {address}/chat/completions); the presets fill in the address and the sign-in of the usual ones.",
+      "tags": [
+        "settings",
+        "presets",
+        "persistence"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/skills.rs",
+      "type": "file",
+      "name": "skills.rs",
+      "filePath": "src/skills.rs",
+      "summary": "Skills (mateusrdp/oxiguitar-ai#10): notes of the user's own that the model reads when they fit, such as composition preferences, habits and how to write a certain style. A skill is a Markdown file in the skills folder beside OxiGuitar's plugins folder, either NAME.md or NAME/SKILL.md, optionally begun with a header between lines of --- (name, description, always). Only each skill's name and description go to the model at the start; it loads the text with its use_skill tool when the request fits, so a small model's context isn't spent on notes it doesn't need.",
+      "tags": [
+        "skills",
+        "markdown",
+        "prompting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/tools.rs",
+      "type": "file",
+      "name": "tools.rs",
+      "filePath": "src/tools.rs",
+      "summary": "What the model may do, as the tools (functions) it is given: read the score, write bars, add tracks, change bars' time, key, tempo and sections, read and move the selection, list and run OxiGuitar's tools and other plugins', and read the manuals of OxiGuitar and its plugins. Each takes JSON arguments and answers with text for the model. Changes are made on a copy of the score and handed back to OxiGuitar as one change the user can undo (\"AI: …\"), at the end of the model's answer, or before a tool of OxiGuitar's runs or the selection moves, so those see them.",
+      "tags": [
+        "tools",
+        "function-calling",
+        "score-editing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "file:src/ui/chat.rs",
+      "type": "file",
+      "name": "chat.rs",
+      "filePath": "src/ui/chat.rs",
+      "summary": "The view chat, a panel in the window's right-hand area (Chat in ui/ai.slint): the conversation, following the newest, each entry with its time; under it the box the user types in, with Send (Stop while the model works) and New Chat beside it. The model's thread sets the view again as it writes.",
+      "tags": [
+        "ui",
+        "chat",
+        "slint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:src/ui/mod.rs",
+      "type": "file",
+      "name": "mod.rs",
+      "filePath": "src/ui/mod.rs",
+      "summary": "What the plugin shows: the chat panel and the AI Settings window, views of ui/ai.slint. Declares the two view modules, chat and settings_window.",
+      "tags": [
+        "ui",
+        "module"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "file:src/ui/settings_window.rs",
+      "type": "file",
+      "name": "settings_window.rs",
+      "filePath": "src/ui/settings_window.rs",
+      "summary": "The AI Settings window (SettingsWindow in ui/ai.slint), in six tabs: the server (a preset, then each part of its address on its own), the key, the key's header and more headers, the model (typed, or picked from the server's list), the answers' limits, and the user's own instructions with the servers away from this computer they allowed. A draft while it is open: OK keeps it, Cancel forgets it.",
+      "tags": [
+        "ui",
+        "settings",
+        "slint",
+        "dialog"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:tests/contract.rs",
+      "type": "file",
+      "name": "contract.rs",
+      "filePath": "tests/contract.rs",
+      "summary": "The contract suite: builds this crate as an .oxp file (a debug build, once) and checks it through OxiGuitar's own plugin host, as the app would load it, with every view shown and closed, and a question asked in the chat. cargo test runs it with the rest.",
+      "tags": [
+        "testing",
+        "contract",
+        "integration-test"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "file:ui/ai.slint",
+      "type": "file",
+      "name": "ai.slint",
+      "filePath": "ui/ai.slint",
+      "summary": "The plugin's views in Slint: the Entry struct (one chat entry), the IconButton and Message components, the Chat component — the conversation list following the newest, the input box with Send (Stop while the model works) and New Chat, callbacks new-chat/send/stop/allow/deny — and the SettingsWindow component with its six tabs (server, key, headers, model, limits, instructions). The plugin sets every property (src/ui/chat.rs, src/ui/settings_window.rs) and hears what the user does through the callbacks.",
+      "tags": [
+        "ui",
+        "slint",
+        "views"
+      ],
+      "complexity": "moderate",
+      "languageNotes": "Slint declarative UI: export component/struct, in/out properties, callbacks; compiled into the plugin by the oxiguitar-plugin build."
+    },
+    {
+      "id": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "function",
+      "name": "rotate_mirrors",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        95,
+        124
+      ],
+      "summary": "Moves the mirror with the best priority to the back of /etc/apt/apt-mirrors.txt and renumbers the list, so the next try fetches from a different mirror; mirrors without a priority count as last, as apt does.",
+      "tags": [
+        "apt",
+        "mirrors",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/apt-install.sh:watched_apt",
+      "type": "function",
+      "name": "watched_apt",
+      "filePath": "scripts/apt-install.sh",
+      "lineRange": [
+        66,
+        91
+      ],
+      "summary": "Runs apt-get in the background while watching the bytes in its download folders: returns apt's status when it finishes, or 124 after killing it when nothing has downloaded for STALL seconds (default 120).",
+      "tags": [
+        "apt",
+        "watchdog",
+        "ci"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:build_plugin_files",
+      "type": "function",
+      "name": "build_plugin_files",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        773,
+        799
+      ],
+      "summary": "Builds this repository's plugins as .oxp files for this system (or the bare library for an older core that reads it), packing each with pack_plugin.",
+      "tags": [
+        "build",
+        "plugin",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:cache_dir",
+      "type": "function",
+      "name": "cache_dir",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        686,
+        697
+      ],
+      "summary": "Where fetched releases of the core are kept between runs, shared by every OxiGuitar repository on the machine (~/.cache/oxiguitar-test-all, the macOS and Windows cache folders, or OXIGUITAR_TEST_CACHE).",
+      "tags": [
+        "cache",
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "function",
+      "name": "cargo_with_progress",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        668,
+        683
+      ],
+      "summary": "Runs a cargo command with --message-format=json-render-diagnostics, counting compiler-artifact messages to drive a progress bar.",
+      "tags": [
+        "cargo",
+        "progress-bar",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:check_features",
+      "type": "function",
+      "name": "check_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        589,
+        619
+      ],
+      "summary": "Checks every feature on the Features page names at least one test and every test it names exists; tokens may be system-qualified (linux:...) or name a stage:, and tests for other systems are listed separately, not as problems.",
+      "tags": [
+        "features",
+        "validation",
+        "testing"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:corpus_through_core",
+      "type": "function",
+      "name": "corpus_through_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        880,
+        971
+      ],
+      "summary": "The big corpus stage: every corpus file through the newest core's oxiguitar-cli in a scratch OXIGUITAR_HOME — detected, read with info, then converted to each of our formats and read back twice more, the third trip changing nothing the second wrote; writes corpus-through-core.json with a failure per file (size, SHA-256, last error lines).",
+      "tags": [
+        "corpus",
+        "conversion",
+        "testing",
+        "cli"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:describe_corpus",
+      "type": "function",
+      "name": "describe_corpus",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        262,
+        280
+      ],
+      "summary": "Walks the corpus folder recursively and logs every file's path, size and SHA-256 (skipping hashes above 64 MB), returning totals by extension for the summary.",
+      "tags": [
+        "corpus",
+        "hashing",
+        "reporting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:env_info",
+      "type": "function",
+      "name": "env_info",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        977,
+        1013
+      ],
+      "summary": "The environment block of the summary: runner version, repository, date, system, python, rustc, cargo, git commit, branch and dirty state, options, set OXIGUITAR_* variables, and corpus totals.",
+      "tags": [
+        "reporting",
+        "environment",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:fetch_readers",
+      "type": "function",
+      "name": "fetch_readers",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        863,
+        877
+      ],
+      "summary": "Downloads the newest releases of other format plugins through the core release's own scripts/released-plugins.sh, so files of their formats can be written in ours.",
+      "tags": [
+        "readers",
+        "download",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:info_text",
+      "type": "function",
+      "name": "info_text",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        830,
+        848
+      ],
+      "summary": "oxiguitar-cli info --bars on a score file: the score's structure bar by bar, with the file's own name replaced by FILE and the import log left out, so two readings of the same file compare equal.",
+      "tags": [
+        "cli",
+        "comparison",
+        "corpus"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:latest_core_tag",
+      "type": "function",
+      "name": "latest_core_tag",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        629,
+        651
+      ],
+      "summary": "The tag of the newest published release of OxiGuitar (pre-releases count, until v1.0): GitHub's releases API first, falling back to git ls-remote when the API does not answer.",
+      "tags": [
+        "github",
+        "releases",
+        "network"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:main",
+      "type": "function",
+      "name": "main",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1159,
+        1385
+      ],
+      "summary": "The entry point: parses options, loads suite.json, sets up the corpus and environment, skips everything for a plugin of another system, then runs the setup steps, the cargo build, list and run, the plugin stages (core, plugin files, contract, corpus through the core), suite.json's extra stages, the features-page check, and writes the summary; returns 0 passed, 1 failed, 2 could not start.",
+      "tags": [
+        "entry-point",
+        "orchestration",
+        "testing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:scripts/test-all.py:pack_plugin",
+      "type": "function",
+      "name": "pack_plugin",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        749,
+        770
+      ],
+      "summary": "Writes a plugin .oxp file: an uncompressed ustar tar of the manifest as manifest.json, the built library as plugin.so, plugin.dll or plugin.dylib, then the ui and assets folders in name order — the file format OxiGuitar 0.23 and later read.",
+      "tags": [
+        "packaging",
+        "tar",
+        "oxp"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:parse_features",
+      "type": "function",
+      "name": "parse_features",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        558,
+        579
+      ],
+      "summary": "Reads the manual's Features page tables into (feature, [test ids]) rows, taking the test names from the Tests column's backticked tokens.",
+      "tags": [
+        "features",
+        "parsing",
+        "documentation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:plugin_names",
+      "type": "function",
+      "name": "plugin_names",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        851,
+        860
+      ],
+      "summary": "The names this repository's plugin manifests give (what oxiguitar-cli detect prints), read from each manifest.",
+      "tags": [
+        "plugin",
+        "manifest",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:prepare_core",
+      "type": "function",
+      "name": "prepare_core",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        700,
+        735
+      ],
+      "summary": "A checkout of the core — the newest release into the shared cache, or the --core DIR the user gives — with oxiguitar-cli and oxiguitar-plugin-test built; returns None with a note when it cannot be had (no network, or the core does not build here).",
+      "tags": [
+        "core",
+        "build",
+        "cache"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_capture",
+      "type": "function",
+      "name": "run_capture",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        151,
+        164
+      ],
+      "summary": "Runs a short command and returns (exit status, output), never raising: 127 when the program is not found, 124 on timeout, 126 on other OS errors. Resolves the program along PATH first, so Windows does not pick up System32's bash before Git's.",
+      "tags": [
+        "subprocess",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_contract",
+      "type": "function",
+      "name": "run_contract",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        802,
+        827
+      ],
+      "summary": "Runs the newest core's oxiguitar-plugin-test checker on each built plugin file, with the plugins they need beside them (--with), collecting FAIL lines; skipped when the checker cannot load them.",
+      "tags": [
+        "contract",
+        "testing",
+        "plugin"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_setup",
+      "type": "function",
+      "name": "run_setup",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        523,
+        549
+      ],
+      "summary": "Runs a setup step from suite.json before the build: fetches or builds something the tests need, and with env_from_stdout turns the step's last printed line into an environment variable for everything after it.",
+      "tags": [
+        "testing",
+        "setup",
+        "suite"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:run_stage",
+      "type": "function",
+      "name": "run_stage",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        475,
+        520
+      ],
+      "summary": "Runs one command from suite.json's stages: skipped when it is for another system, needs a missing tool, or its ready check fails; an advisory stage (a speed budget) that fails is reported but does not fail the run.",
+      "tags": [
+        "testing",
+        "stages",
+        "suite"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:scripts/test-all.py:stream",
+      "type": "function",
+      "name": "stream",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        167,
+        183
+      ],
+      "summary": "Runs a long command, sending every output line to the log and to a callback as it arrives, and returns its exit status (127 when the program is missing).",
+      "tags": [
+        "subprocess",
+        "streaming",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:tail",
+      "type": "function",
+      "name": "tail",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1027,
+        1044
+      ],
+      "summary": "The lines worth reading of a failure: backtraces left out (they are in the log), head and tail kept when there are too many.",
+      "tags": [
+        "reporting",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:this_os",
+      "type": "function",
+      "name": "this_os",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        209,
+        218
+      ],
+      "summary": "The OS the tests are built for and run on — linux, macos or windows — read from the Rust host triple, falling back to platform.system().",
+      "tags": [
+        "platform",
+        "utility"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:scripts/test-all.py:write_summary",
+      "type": "function",
+      "name": "write_summary",
+      "filePath": "scripts/test-all.py",
+      "lineRange": [
+        1047,
+        1153
+      ],
+      "summary": "Writes target/test-all/<time>/summary.md: the result line, environment table, stage table, failure details, contract failures, per-corpus-test tables with failing files and their hashes, the features-page check, and the 'Reporting a problem' steps; returns whether everything passed.",
+      "tags": [
+        "reporting",
+        "summary",
+        "documentation"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/agent.rs:ask",
+      "type": "function",
+      "name": "ask",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        153,
+        195
+      ],
+      "summary": "The user asks a question: their turn goes into the conversation and the model's begins, on a thread of its own; redraw shows the chat again. Nothing starts while a turn is going.",
+      "tags": [
+        "agent",
+        "threading",
+        "turn"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/agent.rs:clear",
+      "type": "function",
+      "name": "clear",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        121,
+        129
+      ],
+      "summary": "Starts a new conversation: the chat empties and a turn of an earlier one (cleared since) changes nothing.",
+      "tags": [
+        "agent",
+        "conversation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/agent.rs:describe",
+      "type": "function",
+      "name": "describe",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        347,
+        399
+      ],
+      "summary": "A tool call, in words for the chat: what the tool was called with, said plainly.",
+      "tags": [
+        "agent",
+        "formatting",
+        "tool-call"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/agent.rs:stop",
+      "type": "function",
+      "name": "stop",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        107,
+        118
+      ],
+      "summary": "Stops the model's turn, if one is going.",
+      "tags": [
+        "agent",
+        "cancellation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/agent.rs:system",
+      "type": "function",
+      "name": "system",
+      "filePath": "src/agent.rs",
+      "lineRange": [
+        140,
+        148
+      ],
+      "summary": "The instructions the model gets: the plugin's, the user's skills, then the user's own instructions.",
+      "tags": [
+        "agent",
+        "prompt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:agent",
+      "type": "function",
+      "name": "agent",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        82,
+        93
+      ],
+      "summary": "The ureq agent to speak with the server: HTTP status errors are read, not raised, connect timeout 20 s, global timeout from the settings (at least 10 s), and the plugin's user agent.",
+      "tags": [
+        "client",
+        "http",
+        "ureq"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:complete",
+      "type": "function",
+      "name": "complete",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        131,
+        196
+      ],
+      "summary": "Asks the model to go on with body (a chat completions request without model and stream, which come from the settings). While it streams, delta hears each piece of text as it comes; cancel stops reading.",
+      "tags": [
+        "client",
+        "http",
+        "streaming"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/client.rs:feed",
+      "type": "function",
+      "name": "feed",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        321,
+        374
+      ],
+      "summary": "One line of the stream: data lines carry the answer's pieces (text to show, tool calls by index), [DONE] ends it, anything else is nothing to show.",
+      "tags": [
+        "client",
+        "streaming",
+        "sse"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/client.rs:finish",
+      "type": "function",
+      "name": "finish",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        377,
+        394
+      ],
+      "summary": "The answer as it came: the content and the tool calls put together from the stream.",
+      "tags": [
+        "client",
+        "streaming"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:message",
+      "type": "function",
+      "name": "message",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        44,
+        67
+      ],
+      "summary": "The answer as the conversation keeps it: an assistant message, with the tool calls as they came.",
+      "tags": [
+        "client",
+        "protocol",
+        "serialization"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/client.rs:models",
+      "type": "function",
+      "name": "models",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        109,
+        125
+      ],
+      "summary": "The models the server has, by name, sorted.",
+      "tags": [
+        "client",
+        "models",
+        "http"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:parse_models",
+      "type": "function",
+      "name": "parse_models",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        232,
+        252
+      ],
+      "summary": "The models' names in a /models answer.",
+      "tags": [
+        "client",
+        "parsing",
+        "json"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:parse_whole",
+      "type": "function",
+      "name": "parse_whole",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        255,
+        289
+      ],
+      "summary": "A whole (not streamed) answer: its content and its tool calls.",
+      "tags": [
+        "client",
+        "parsing",
+        "json"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/client.rs:request",
+      "type": "function",
+      "name": "request",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        95,
+        106
+      ],
+      "summary": "A request to one endpoint, with its URL and headers: refused unless the server is on this computer or the user allowed it.",
+      "tags": [
+        "client",
+        "http",
+        "privacy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/client.rs:server_error",
+      "type": "function",
+      "name": "server_error",
+      "filePath": "src/client.rs",
+      "lineRange": [
+        211,
+        229
+      ],
+      "summary": "A sentence from the server's error answer: OpenAI's {\"error\": {\"message\"}} (most servers use it), or the text.",
+      "tags": [
+        "client",
+        "error-handling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/links.rs:open",
+      "type": "function",
+      "name": "open",
+      "filePath": "src/links.rs",
+      "lineRange": [
+        35,
+        51
+      ],
+      "summary": "Opens a URL in the browser. Only https:// addresses are opened, so nothing else (a file, a program) can ever be started this way.",
+      "tags": [
+        "links",
+        "browser",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/manuals.rs:contents",
+      "type": "function",
+      "name": "contents",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        89,
+        101
+      ],
+      "summary": "The table of contents: a line a section, numbered from 1 and indented by level.",
+      "tags": [
+        "manuals",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/manuals.rs:fetch",
+      "type": "function",
+      "name": "fetch",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        196,
+        218
+      ],
+      "summary": "Reads a web page with an HTTP GET: nothing is sent but the address. A missing page is None, not an error.",
+      "tags": [
+        "manuals",
+        "http",
+        "web"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/manuals.rs:find",
+      "type": "function",
+      "name": "find",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        134,
+        149
+      ],
+      "summary": "The section which names: its number from 1, or its title (case aside, the first that is it, else the first that holds it).",
+      "tags": [
+        "manuals",
+        "search"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/manuals.rs:from_html",
+      "type": "function",
+      "name": "from_html",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        53,
+        85
+      ],
+      "summary": "Reads a manual from its page, HTML: a section at every heading, except a line of a code block that only looks like one.",
+      "tags": [
+        "manuals",
+        "parsing",
+        "html"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/manuals.rs:manual",
+      "type": "function",
+      "name": "manual",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        249,
+        278
+      ],
+      "summary": "The manual at an address, read now or earlier this session: the whole book where mdBook's print.html is, the address itself otherwise. A manual that couldn't be read is tried again the next time.",
+      "tags": [
+        "manuals",
+        "cache",
+        "web"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/manuals.rs:search",
+      "type": "function",
+      "name": "search",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        108,
+        130
+      ],
+      "summary": "The sections that best match words, best first, at most most: those holding more of the words first, then those holding them more often, a word in the title counting thrice. A word of the manual matches when it starts with one of the words (\"install\" finds \"installing\"); words shorter than three letters are left out.",
+      "tags": [
+        "manuals",
+        "search",
+        "ranking"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/manuals.rs:whole_book",
+      "type": "function",
+      "name": "whole_book",
+      "filePath": "src/manuals.rs",
+      "lineRange": [
+        182,
+        189
+      ],
+      "summary": "The page holding the whole of the manual at an address: mdBook's print.html in the folder the address is in.",
+      "tags": [
+        "manuals",
+        "mdbook",
+        "url"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:add_bar",
+      "type": "function",
+      "name": "add_bar",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        907,
+        944
+      ],
+      "summary": "Adds a bar at the end of the score, in the last bar's time, key and feel, an empty voice on every staff in its last bar's clef.",
+      "tags": [
+        "notation",
+        "score",
+        "bars"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:beat_text",
+      "type": "function",
+      "name": "beat_text",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        203,
+        225
+      ],
+      "summary": "A beat as text: its duration, then what sounds — string/fret, a pitch, a drum key, a chord in brackets, rest, dead note, tie.",
+      "tags": [
+        "notation",
+        "formatting",
+        "beats"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:duration_code",
+      "type": "function",
+      "name": "duration_code",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        85,
+        103
+      ],
+      "summary": "A duration as its code: w to x, dots for the dots, /3 and friends for the tuplets.",
+      "tags": [
+        "notation",
+        "duration",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:empty_bar",
+      "type": "function",
+      "name": "empty_bar",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        947,
+        953
+      ],
+      "summary": "A bar with one empty voice.",
+      "tags": [
+        "notation",
+        "bars"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:key_name",
+      "type": "function",
+      "name": "key_name",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        366,
+        378
+      ],
+      "summary": "A key signature's name.",
+      "tags": [
+        "notation",
+        "key"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:length",
+      "type": "function",
+      "name": "length",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        165,
+        188
+      ],
+      "summary": "How long a duration is, in whole notes.",
+      "tags": [
+        "notation",
+        "duration"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:overview",
+      "type": "function",
+      "name": "overview",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        449,
+        537
+      ],
+      "summary": "The score in a few lines: its information, tracks, bars and where time, key, tempo and sections change.",
+      "tags": [
+        "notation",
+        "score",
+        "overview"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:parse_duration",
+      "type": "function",
+      "name": "parse_duration",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        117,
+        162
+      ],
+      "summary": "The duration a code gives: the base, each dot, and the tuplet (/3, /5, /6, /7, or /5:3 for five in the time of three).",
+      "tags": [
+        "notation",
+        "parsing",
+        "duration"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:parse_key",
+      "type": "function",
+      "name": "parse_key",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        381,
+        421
+      ],
+      "summary": "The key signature a name gives: G major, E minor, Bb major.",
+      "tags": [
+        "notation",
+        "parsing",
+        "key"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:parse_pitch",
+      "type": "function",
+      "name": "parse_pitch",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        57,
+        82
+      ],
+      "summary": "The pitch a name gives: a letter, any # or b, an octave (-1 to 9).",
+      "tags": [
+        "notation",
+        "parsing",
+        "pitch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:pitch_name",
+      "type": "function",
+      "name": "pitch_name",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        50,
+        53
+      ],
+      "summary": "A pitch's name: C4 is middle C (MIDI 60).",
+      "tags": [
+        "notation",
+        "pitch"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:program_name",
+      "type": "function",
+      "name": "program_name",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        424,
+        445
+      ],
+      "summary": "What a General MIDI program is, roughly, for the overview.",
+      "tags": [
+        "notation",
+        "midi",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:read_bars",
+      "type": "function",
+      "name": "read_bars",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        541,
+        619
+      ],
+      "summary": "Bars from to to (from 1, both included) of a track's staff (from 1), every voice that has beats, as text.",
+      "tags": [
+        "notation",
+        "reading",
+        "bars"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:tempo_at_start",
+      "type": "function",
+      "name": "tempo_at_start",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        956,
+        963
+      ],
+      "summary": "A tempo change at the start of a bar.",
+      "tags": [
+        "notation",
+        "tempo"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:voice_effects",
+      "type": "function",
+      "name": "voice_effects",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        322,
+        351
+      ],
+      "summary": "What a voice's beats and notes have beyond the notation, one entry a beat that has any: \"beat 2: palm-mute on 6/0; pickstroke-down\". Empty when nothing has.",
+      "tags": [
+        "notation",
+        "effects"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/notation.rs:voice_text",
+      "type": "function",
+      "name": "voice_text",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        354,
+        363
+      ],
+      "summary": "A voice's beats as one bar's text.",
+      "tags": [
+        "notation",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/notation.rs:write_bars",
+      "type": "function",
+      "name": "write_bars",
+      "filePath": "src/notation.rs",
+      "lineRange": [
+        741,
+        898
+      ],
+      "summary": "Writes bars (each one bar of text) into a track's staff and voice (all from 1) from bar from on, replacing what that voice held there, and adds bars at the end of the score for those past it. Nothing changes when any bar can't be read: the error names it.",
+      "tags": [
+        "notation",
+        "writing",
+        "bars"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/settings.rs:apply_preset",
+      "type": "function",
+      "name": "apply_preset",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        236,
+        248
+      ],
+      "summary": "Takes the preset id's address and sign-in, keeping the key, the model and the rest.",
+      "tags": [
+        "settings",
+        "presets"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:headers",
+      "type": "function",
+      "name": "headers",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        327,
+        352
+      ],
+      "summary": "Every header to send: the key's (when there is one) and the extra ones; a line that isn't Name: value is an error naming it.",
+      "tags": [
+        "settings",
+        "http",
+        "auth"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/settings.rs:is_local",
+      "type": "function",
+      "name": "is_local",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        292,
+        304
+      ],
+      "summary": "Whether the server is on this computer: nothing leaves it.",
+      "tags": [
+        "settings",
+        "privacy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:key",
+      "type": "function",
+      "name": "key",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        314,
+        323
+      ],
+      "summary": "The key to send: from the environment variable when it is named and set, otherwise as typed. Empty for none.",
+      "tags": [
+        "settings",
+        "auth",
+        "security"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:max_tokens",
+      "type": "function",
+      "name": "max_tokens",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        368,
+        378
+      ],
+      "summary": "The most tokens to ask for, if the user set it.",
+      "tags": [
+        "settings",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:temperature",
+      "type": "function",
+      "name": "temperature",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        355,
+        365
+      ],
+      "summary": "The temperature to ask for, if the user set one.",
+      "tags": [
+        "settings",
+        "validation"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/settings.rs:url",
+      "type": "function",
+      "name": "url",
+      "filePath": "src/settings.rs",
+      "lineRange": [
+        252,
+        284
+      ],
+      "summary": "The address the protocol's endpoints follow, with endpoint (chat/completions, models) and the query.",
+      "tags": [
+        "settings",
+        "url",
+        "http"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/skills.rs:find",
+      "type": "function",
+      "name": "find",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        254,
+        259
+      ],
+      "summary": "The skill the model asked for, by name in any case.",
+      "tags": [
+        "skills",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/skills.rs:load",
+      "type": "function",
+      "name": "load",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        145,
+        202
+      ],
+      "summary": "The skills in folders, the user's first: of two with one name, the first found is kept. Files unreadable or over the size limit are skipped.",
+      "tags": [
+        "skills",
+        "loading",
+        "filesystem"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/skills.rs:parse",
+      "type": "function",
+      "name": "parse",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        64,
+        108
+      ],
+      "summary": "Reads one skill from text; fallback names it when the header does not (the file's or the folder's name).",
+      "tags": [
+        "skills",
+        "parsing",
+        "markdown"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/skills.rs:prompt",
+      "type": "function",
+      "name": "prompt",
+      "filePath": "src/skills.rs",
+      "lineRange": [
+        232,
+        251
+      ],
+      "summary": "What goes after the plugin's instructions: the skills in force, and the list of those the model may load. Empty with no skills.",
+      "tags": [
+        "skills",
+        "prompt"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/tools.rs:add_track",
+      "type": "function",
+      "name": "add_track",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        571,
+        684
+      ],
+      "summary": "Adds a track to the score: a name, a kind (guitar, bass, drums, keys, other) with its General MIDI program and tuning as defaults, either overridable; drums get a drum staff, the rest a staff in treble clef.",
+      "tags": [
+        "tools",
+        "tracks",
+        "score-editing"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/tools.rs:call",
+      "type": "function",
+      "name": "call",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        315,
+        326
+      ],
+      "summary": "Runs the tool name with arguments (JSON text): its answer for the model, an error as a sentence.",
+      "tags": [
+        "tools",
+        "function-calling"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/tools.rs:definitions",
+      "type": "function",
+      "name": "definitions",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        104,
+        226
+      ],
+      "summary": "The tools, as a chat completions request's tools: overview, read_bars, write_bars, add_track, set_bars, set_info, get_selection, select, list_tools, run_tool, manuals, read_manual and use_skill, each with its description and JSON-schema parameters.",
+      "tags": [
+        "tools",
+        "function-calling",
+        "json-schema"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/tools.rs:describe_selection",
+      "type": "function",
+      "name": "describe_selection",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        811,
+        863
+      ],
+      "summary": "The selection, in words for the model (counting from 1): what is selected, where, and how much.",
+      "tags": [
+        "tools",
+        "selection",
+        "formatting"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/tools.rs:dispatch",
+      "type": "function",
+      "name": "dispatch",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        328,
+        460
+      ],
+      "summary": "Routes a tool call to its implementation: overview, use_skill, read_bars, write_bars, add_track, set_bars, set_info, get_selection, select, list_tools, run_tool, manuals and read_manual; an unknown name is an error naming the tools there are.",
+      "tags": [
+        "tools",
+        "dispatch",
+        "function-calling"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/tools.rs:flush",
+      "type": "function",
+      "name": "flush",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        293,
+        311
+      ],
+      "summary": "Hands the changes back to OxiGuitar as one change; what it was named, if anything changed.",
+      "tags": [
+        "tools",
+        "undo",
+        "score-editing"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/tools.rs:list_manuals",
+      "type": "function",
+      "name": "list_manuals",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        463,
+        484
+      ],
+      "summary": "OxiGuitar and its plugins, a line each, with their manuals.",
+      "tags": [
+        "tools",
+        "manuals"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/tools.rs:read_manual",
+      "type": "function",
+      "name": "read_manual",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        487,
+        553
+      ],
+      "summary": "A manual's contents, the sections matching a search, or a section.",
+      "tags": [
+        "tools",
+        "manuals",
+        "search"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/tools.rs:score",
+      "type": "function",
+      "name": "score",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        277,
+        284
+      ],
+      "summary": "The workspace's copy of the open score, fetched from the editor on first use; an error naming how to open one when no score is open.",
+      "tags": [
+        "tools",
+        "score",
+        "lazy"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/tools.rs:set_bars",
+      "type": "function",
+      "name": "set_bars",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        686,
+        789
+      ],
+      "summary": "Changes what the bars hold beyond the notes, from from_bar to to_bar: the time signature, the key, the tempo and the sections, each only when the arguments name it.",
+      "tags": [
+        "tools",
+        "score-editing",
+        "time-signature"
+      ],
+      "complexity": "complex"
+    },
+    {
+      "id": "function:src/tools.rs:track",
+      "type": "function",
+      "name": "track",
+      "filePath": "src/tools.rs",
+      "lineRange": [
+        557,
+        569
+      ],
+      "summary": "The track key names, from 1: its number or its name, read as OxiGuitar's tools read them (the SDK's automation::track).",
+      "tags": [
+        "tools",
+        "tracks",
+        "lookup"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/chat.rs:allow",
+      "type": "function",
+      "name": "allow",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        153,
+        175
+      ],
+      "summary": "The user allows the server they were asked about, and the question waiting for it goes.",
+      "tags": [
+        "ui",
+        "chat",
+        "privacy"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ui/chat.rs:callback",
+      "type": "function",
+      "name": "callback",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        178,
+        188
+      ],
+      "summary": "A callback of the view: new-chat, send, stop, allow, deny.",
+      "tags": [
+        "ui",
+        "chat",
+        "callback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/chat.rs:properties",
+      "type": "function",
+      "name": "properties",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        84,
+        100
+      ],
+      "summary": "What the view shows of the conversation: the entries as Slint values, whether the model is running, its status, and any question waiting for a server's allowance.",
+      "tags": [
+        "ui",
+        "chat",
+        "slint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/chat.rs:submit",
+      "type": "function",
+      "name": "submit",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        127,
+        149
+      ],
+      "summary": "The user sends a question: the chat starts the model's turn and follows it as it writes.",
+      "tags": [
+        "ui",
+        "chat",
+        "interaction"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ui/chat.rs:visible",
+      "type": "function",
+      "name": "visible",
+      "filePath": "src/ui/chat.rs",
+      "lineRange": [
+        36,
+        55
+      ],
+      "summary": "What the model said, without the thinking some models write out (the text between the thinking markers).",
+      "tags": [
+        "ui",
+        "chat",
+        "formatting"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:callback",
+      "type": "function",
+      "name": "callback",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        401,
+        412
+      ],
+      "summary": "A callback of the window: the draft's edits, then OK and Cancel through finish.",
+      "tags": [
+        "ui",
+        "settings",
+        "callback"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:change",
+      "type": "function",
+      "name": "change",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        336,
+        398
+      ],
+      "summary": "A callback of the window but OK and Cancel: edits the draft, and returns whether the texts are to be set again (a preset filled them, say).",
+      "tags": [
+        "ui",
+        "settings",
+        "callback"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:current",
+      "type": "function",
+      "name": "current",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        129,
+        140
+      ],
+      "summary": "The settings with every text's value, and the first problem, if a number isn't one.",
+      "tags": [
+        "ui",
+        "settings",
+        "draft"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:finish",
+      "type": "function",
+      "name": "finish",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        416,
+        433
+      ],
+      "summary": "OK (ok) keeps the draft; Cancel, or the window closed, forgets it.",
+      "tags": [
+        "ui",
+        "settings",
+        "dialog"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:load_models",
+      "type": "function",
+      "name": "load_models",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        294,
+        332
+      ],
+      "summary": "Asks the server for its models, on a thread of its own; the window shows them when they come.",
+      "tags": [
+        "ui",
+        "settings",
+        "threading"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:open",
+      "type": "function",
+      "name": "open",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        269,
+        279
+      ],
+      "summary": "Opens the window on the saved settings, or brings it forward if it is open.",
+      "tags": [
+        "ui",
+        "settings",
+        "window"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:properties",
+      "type": "function",
+      "name": "properties",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        151,
+        228
+      ],
+      "summary": "What the window shows; the texts only when texts, so what the user types isn't set back under their caret.",
+      "tags": [
+        "ui",
+        "settings",
+        "slint"
+      ],
+      "complexity": "moderate"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:property_names",
+      "type": "function",
+      "name": "property_names",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        232,
+        238
+      ],
+      "summary": "Every property the window is set.",
+      "tags": [
+        "ui",
+        "settings",
+        "slint"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "function:src/ui/settings_window.rs:shown",
+      "type": "function",
+      "name": "shown",
+      "filePath": "src/ui/settings_window.rs",
+      "lineRange": [
+        282,
+        290
+      ],
+      "summary": "The window was made: it shows the draft, if it is open.",
+      "tags": [
+        "ui",
+        "settings",
+        "window"
+      ],
+      "complexity": "simple"
+    },
+    {
+      "id": "document:CHANGELOG.md",
+      "type": "document",
+      "name": "CHANGELOG.md",
+      "filePath": "CHANGELOG.md",
+      "summary": "The plugin's changelog, in Keep a Changelog 1.1.0 format with Semantic Versioning: an [Unreleased] section (the serde_json and serde-yank security fixes) above released versions, newest first — 0.6.1 (the assistant knows the manuals, SDK at tag v0.29.0), 0.6.0 (every OxiGuitar feature within reach as a tool), 0.5.1 (the chat fills its tab) and earlier.",
+      "tags": [
+        "documentation",
+        "changelog",
+        "releases"
+      ],
+      "complexity": "simple"
+    }
+  ],
+  "edges": [
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/apt-install.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/ci.yml",
+      "target": "file:scripts/test-all.py",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/docs.yml",
+      "target": "config:docs/manual/book.toml",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "pipeline:.github/workflows/release.yml",
+      "target": "file:build-oxp.sh",
+      "type": "depends_on",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:Cargo.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:clippy.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:deny.toml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:manifest.json",
+      "target": "file:ui/ai.slint",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:rustfmt.toml",
+      "target": "file:src/lib.rs",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CLAUDE.md",
+      "target": "pipeline:.github/workflows/ci.yml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:CONTRIBUTING.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:CONTRIBUTING.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/design.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:src/lib.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:README.md",
+      "target": "file:ui/ai.slint",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:build-oxp.sh",
+      "target": "function:build-oxp.sh:pack",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/README.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/README.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/credits.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/how-it-works.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/install.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/requirements.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/SUMMARY.md",
+      "target": "document:docs/manual/src/use-cases.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/features.md",
+      "target": "file:ui/ai.slint",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "document:docs/manual/src/testing.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/notation.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:src/notation.rs",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/how-it-works.md",
+      "target": "file:ui/ai.slint",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "config:Cargo.toml",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "document:docs/manual/src/features.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/manual/src/testing.md",
+      "target": "file:scripts/test-all.py",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "config:.github/dependabot.yml",
+      "target": "config:Cargo.toml",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:docs/manual/book.toml",
+      "target": "document:docs/manual/src/SUMMARY.md",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "config:tests/suite.json",
+      "target": "file:scripts/test-all.py",
+      "type": "configures",
+      "direction": "forward",
+      "weight": 0.6
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/agent.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/client.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/links.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/manuals.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/notation.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/settings.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/skills.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/tools.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/ui/chat.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:src/ui/settings_window.rs",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "document:docs/design.md",
+      "target": "file:ui/ai.slint",
+      "type": "documents",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:rotate_mirrors",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/apt-install.sh",
+      "target": "function:scripts/apt-install.sh:watched_apt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Cargo",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "class:scripts/test-all.py:Out",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:build_plugin_files",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cache_dir",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:cargo_with_progress",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:check_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:corpus_through_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:describe_corpus",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:env_info",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:fetch_readers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:info_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:latest_core_tag",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:main",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:pack_plugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:parse_features",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:plugin_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:prepare_core",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_capture",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_contract",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_setup",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:run_stage",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:stream",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:tail",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:this_os",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:scripts/test-all.py",
+      "target": "function:scripts/test-all.py:write_summary",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Conversation",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Conversation",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Entry",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Entry",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Line",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Line",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Shared",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "class:src/agent.rs:Shared",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:ask",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:ask",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:clear",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:clear",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:describe",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:describe",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:stop",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:stop",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:system",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "function:src/agent.rs:system",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Client",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Client",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Completion",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Completion",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Events",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Events",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Fed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:Fed",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:ToolCall",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "class:src/client.rs:ToolCall",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:agent",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:complete",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:complete",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:feed",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:feed",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:finish",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:finish",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:message",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:message",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:models",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:models",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:parse_models",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:parse_models",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:parse_whole",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:parse_whole",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:request",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:server_error",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "function:src/client.rs:server_error",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:AiPlugin",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "class:src/lib.rs:AiPlugin",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:tests/contract.rs",
+      "type": "tested_by",
+      "direction": "forward",
+      "weight": 0.5
+    },
+    {
+      "source": "file:src/links.rs",
+      "target": "function:src/links.rs:open",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/links.rs",
+      "target": "function:src/links.rs:open",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Library",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Library",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Manual",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Manual",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Section",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "class:src/manuals.rs:Section",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:contents",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:contents",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:fetch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:fetch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:find",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:find",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:from_html",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:from_html",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:manual",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:manual",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:search",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:search",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:whole_book",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/manuals.rs",
+      "target": "function:src/manuals.rs:whole_book",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "class:src/notation.rs:Written",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "class:src/notation.rs:Written",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:add_bar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:add_bar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:beat_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:beat_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:duration_code",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:duration_code",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:empty_bar",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:empty_bar",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:key_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:key_name",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:length",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:length",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:overview",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:overview",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_duration",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_duration",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_pitch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:parse_pitch",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:pitch_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:pitch_name",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:program_name",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:program_name",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:read_bars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:read_bars",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:tempo_at_start",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:tempo_at_start",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:voice_effects",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:voice_effects",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:voice_text",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:voice_text",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:write_bars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/notation.rs",
+      "target": "function:src/notation.rs:write_bars",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Preset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Preset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Settings",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "class:src/settings.rs:Settings",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:apply_preset",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:apply_preset",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:headers",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:headers",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:is_local",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:is_local",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:key",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:key",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:max_tokens",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:max_tokens",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:temperature",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:temperature",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:url",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/settings.rs",
+      "target": "function:src/settings.rs:url",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "class:src/skills.rs:Loaded",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "class:src/skills.rs:Loaded",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "class:src/skills.rs:Skill",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "class:src/skills.rs:Skill",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:find",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:find",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:load",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:load",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:parse",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:parse",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:prompt",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/skills.rs",
+      "target": "function:src/skills.rs:prompt",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "class:src/tools.rs:Editor",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "class:src/tools.rs:Editor",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "class:src/tools.rs:Workspace",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "class:src/tools.rs:Workspace",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:add_track",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:call",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:call",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:definitions",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:definitions",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:describe_selection",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:describe_selection",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:dispatch",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:flush",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:flush",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:list_manuals",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:read_manual",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:score",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:set_bars",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "function:src/tools.rs:track",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "class:src/ui/chat.rs:Chat",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "class:src/ui/chat.rs:Chat",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:allow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:callback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:callback",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:properties",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:properties",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:submit",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:visible",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "function:src/ui/chat.rs:visible",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "class:src/ui/settings_window.rs:SettingsWindow",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "class:src/ui/settings_window.rs:SettingsWindow",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:callback",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:callback",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:change",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:current",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:finish",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:finish",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:load_models",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:open",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:open",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:properties",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:property_names",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:property_names",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:shown",
+      "type": "contains",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "function:src/ui/settings_window.rs:shown",
+      "type": "exports",
+      "direction": "forward",
+      "weight": 0.8
+    },
+    {
+      "source": "document:.github/pull_request_template.md",
+      "target": "document:CHANGELOG.md",
+      "type": "references",
+      "direction": "forward",
+      "weight": 1
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "file:src/client.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "file:src/manuals.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "file:src/skills.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/agent.rs",
+      "target": "file:src/tools.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/client.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/agent.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/client.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/links.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/manuals.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/notation.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/skills.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/tools.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/lib.rs",
+      "target": "file:src/ui/mod.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "file:src/manuals.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/tools.rs",
+      "target": "file:src/skills.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "file:src/agent.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/chat.rs",
+      "target": "file:src/tools.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/mod.rs",
+      "target": "file:src/ui/chat.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/mod.rs",
+      "target": "file:src/ui/settings_window.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "file:src/client.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    },
+    {
+      "source": "file:src/ui/settings_window.rs",
+      "target": "file:src/settings.rs",
+      "type": "imports",
+      "direction": "forward",
+      "weight": 0.7,
+      "recoveredFromImportMap": true
+    }
+  ],
+  "layers": [
+    {
+      "id": "layer:conversation-engine",
+      "name": "Conversation Engine",
+      "description": "The plugin's brain: the conversation and the model's turn on a thread of its own, OpenAI's chat completions protocol spoken to local or hosted servers alike, the score as text the model reads and writes, the settings that say where the server is and what may leave this computer, the tools the model may run on a copy of the score, the user's skills, the manuals of OxiGuitar and its plugins read from the web, and the browser link for a provider's keys.",
+      "nodeIds": [
+        "file:src/agent.rs",
+        "file:src/client.rs",
+        "file:src/notation.rs",
+        "file:src/settings.rs",
+        "file:src/tools.rs",
+        "file:src/skills.rs",
+        "file:src/manuals.rs",
+        "file:src/links.rs"
+      ]
+    },
+    {
+      "id": "layer:plugin-interface",
+      "name": "Plugin Interface",
+      "description": "Everything OxiGuitar touches directly: the Plugin and Ui implementations exported through export_plugin!, the manifest that names the plugin, its views and its folders, and the Slint views with their Rust sides — the chat panel and the AI Settings window.",
+      "nodeIds": [
+        "file:src/lib.rs",
+        "config:manifest.json",
+        "file:ui/ai.slint",
+        "file:src/ui/mod.rs",
+        "file:src/ui/chat.rs",
+        "file:src/ui/settings_window.rs"
+      ]
+    },
+    {
+      "id": "layer:testing",
+      "name": "Testing",
+      "description": "How the plugin is checked: the contract suite that loads the built ai.oxp through OxiGuitar's own host, the suite description the runner reads, and the one-command runner that also pushes corpus files through the newest core release.",
+      "nodeIds": [
+        "file:tests/contract.rs",
+        "config:tests/suite.json",
+        "file:scripts/test-all.py"
+      ]
+    },
+    {
+      "id": "layer:build-and-packaging",
+      "name": "Build and Packaging",
+      "description": "Compiling and packing the .oxp plugin file per system (a macOS universal binary via lipo), and the Rust toolchain policies every build must pass: MSRV 1.99, lints, formatting, and the licence and advisory checks of cargo-deny.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "config:Cargo.toml",
+        "config:clippy.toml",
+        "config:deny.toml",
+        "config:rustfmt.toml"
+      ]
+    },
+    {
+      "id": "layer:ci-pipelines",
+      "name": "CI and Releases",
+      "description": "GitHub Actions workflows for integration, documentation, publishing and releases, the runner helper they depend on (mirror-tolerant apt installs), and Dependabot's weekly update configuration.",
+      "nodeIds": [
+        "pipeline:.github/workflows/ci.yml",
+        "pipeline:.github/workflows/docs.yml",
+        "pipeline:.github/workflows/publish.yml",
+        "pipeline:.github/workflows/release.yml",
+        "config:.github/dependabot.yml",
+        "file:scripts/apt-install.sh"
+      ]
+    },
+    {
+      "id": "layer:project-docs",
+      "name": "Project Documentation",
+      "description": "Repo-facing documents: the README, the Keep a Changelog changelog, the contributing guide, the standing rules for AI-assisted work, the pull request template, and the design record of what the plugin is, the decisions behind it, and what it taught the plugin interface.",
+      "nodeIds": [
+        "document:README.md",
+        "document:CHANGELOG.md",
+        "document:CONTRIBUTING.md",
+        "document:CLAUDE.md",
+        "document:.github/pull_request_template.md",
+        "document:docs/design.md"
+      ]
+    },
+    {
+      "id": "layer:user-manual",
+      "name": "User Manual",
+      "description": "The mdBook manual published to GitHub Pages: overview, how to use it, architecture and strategy, requirements, installation, the features-and-tests tables, testing, and credits.",
+      "nodeIds": [
+        "config:docs/manual/book.toml",
+        "document:docs/manual/src/README.md",
+        "document:docs/manual/src/SUMMARY.md",
+        "document:docs/manual/src/use-cases.md",
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/requirements.md",
+        "document:docs/manual/src/install.md",
+        "document:docs/manual/src/features.md",
+        "document:docs/manual/src/testing.md",
+        "document:docs/manual/src/credits.md"
+      ]
+    }
+  ],
+  "tour": [
+    {
+      "order": 1,
+      "title": "Project Overview",
+      "description": "Start with README.md: oxiguitar-ai is the AI assistant plugin for OxiGuitar — a chat with a language model in a tab of its own, on this computer (llama.cpp, Ollama, LM Studio) or hosted (OpenAI, Anthropic, Google, OpenRouter, any server speaking OpenAI's chat completions), which reads and writes the open score, runs OxiGuitar's tools and answers questions, each answer kept as one change the user can undo. manifest.json beside it is what OxiGuitar reads: the plugin id oxiguitar.ai on interface 3.3, the chat view in the window's right-hand area and the settings window, the score event it follows, and the skills folder it reads.",
+      "nodeIds": [
+        "document:README.md",
+        "config:manifest.json"
+      ]
+    },
+    {
+      "order": 2,
+      "title": "The Conversation",
+      "description": "src/agent.rs is where the turn happens: the user's question goes into the conversation and the model's turn begins on a thread of its own, so the window never waits for the model. The request carries the conversation, the system instructions (the plugin's, the user's skills, then the user's own) and the tools; the answer streams into the chat as it comes; every tool the model calls runs and its result goes back, until the model answers without calling one, or the steps run out, or the user stops it. src/client.rs is the protocol underneath: OpenAI's chat completions over ureq, answered whole or as server-sent events, with the JSON parsed here so it is unit-tested without a server — llama.cpp, Ollama, LM Studio, OpenAI and the compatible endpoints all speak it.",
+      "nodeIds": [
+        "file:src/agent.rs",
+        "file:src/client.rs"
+      ],
+      "languageLesson": "Threads and shared state: the plugin spawns a std::thread per turn; the conversation lives behind a Mutex in an Arc<Shared> that both the UI thread and the model's thread hold, and a stop flag (an AtomicBool) lets the user cancel mid-stream. Poison-tolerant locking (unwrap_or_else(into_inner)) keeps one panicking turn from taking the chat down."
+    },
+    {
+      "order": 3,
+      "title": "Notation and Tools",
+      "description": "src/notation.rs is the score as the model reads and writes it: a short text notation of the plugin's own, the same both ways and compact enough for a model's context — a bar of one voice is its beats separated by |, a beat is its duration (w to x, dots, triplets) then what sounds (string/fret, a pitch name like C4, a drum's General MIDI key, a chord in brackets). src/tools.rs is what the model may do with it: thirteen tools — overview, read_bars, write_bars, add_track, set_bars, set_info, get_selection, select, list_tools, run_tool, manuals, read_manual and use_skill — each taking JSON arguments and answering with text. Changes are made on a copy of the score (the Workspace) and handed back as one change the user can undo.",
+      "nodeIds": [
+        "file:src/notation.rs",
+        "file:src/tools.rs"
+      ]
+    },
+    {
+      "order": 4,
+      "title": "The Plugin's Face to OxiGuitar",
+      "description": "src/lib.rs is the crate root and the plugin's face: it implements OxiGuitar's Plugin trait (start builds the settings, loads the skills and creates the chat and the settings window; tool hands out the settings window's tool) and the Ui trait (shown, callback and closed route the views' events), and exports the whole thing with export_plugin!. It is also the map of the repository: settings (where the server is), client (the protocol), notation (the score as text), skills (the user's notes), manuals (read on the web), tools (what the model may do), agent (the turn), ui (the views) and links (the browser).",
+      "nodeIds": [
+        "file:src/lib.rs"
+      ],
+      "languageLesson": "Rust plugins as libraries: the SDK's export_plugin! macro generates the cdylib's entry points, and the plugin is never run as a program — OxiGuitar loads the .oxp file and calls the trait methods. The plugin talks to the app only through the host it is handed (Host), which is also what the contract test fakes."
+    },
+    {
+      "order": 5,
+      "title": "The Views",
+      "description": "ui/ai.slint draws what the user sees: the Chat component — the conversation following the newest, each entry with its time, the input box with Send (Stop while the model works) and New Chat — and the SettingsWindow component with its six tabs (server, key, headers, model, limits, instructions). src/ui/chat.rs and src/ui/settings_window.rs are their Rust sides: the chat turns the conversation into Slint properties and starts the model's turn on send; the settings window edits a draft of the settings while it is open — OK keeps it, Cancel forgets it — and asks the server for its models on a thread of its own.",
+      "nodeIds": [
+        "file:ui/ai.slint",
+        "file:src/ui/chat.rs",
+        "file:src/ui/settings_window.rs"
+      ],
+      "languageLesson": "Slint: a declarative UI language compiled into the plugin. Components expose in/out properties and callbacks; Rust sets the properties (the view is a pure function of state) and hears the user through callbacks. The settings window's caret lesson is in properties(): the typed texts are only pushed back when the window asks, so what the user types is never set back under their caret."
+    },
+    {
+      "order": 6,
+      "title": "The Contract Test",
+      "description": "tests/contract.rs checks the plugin the way OxiGuitar itself will meet it: it builds this crate as the .oxp file it ships (a debug build, once) and loads it through OxiGuitar's own plugin host and test kit, as the app would — every view shown and closed, and a question asked in the chat. cargo test runs it with the rest.",
+      "nodeIds": [
+        "file:tests/contract.rs"
+      ]
+    },
+    {
+      "order": 7,
+      "title": "One Command, Every Test",
+      "description": "scripts/test-all.py is the repository's single test runner, the same file in every OxiGuitar repository: cargo test over the workspace with a progress bar, then the plugin against the newest release of OxiGuitar — fetched into a shared cache, packed as ai.oxp, and pushed through the corpus with the core's own readers. tests/suite.json is what it reads here: one plugin, ai, shipped as oxiguitar-ai-plugin.",
+      "nodeIds": [
+        "file:scripts/test-all.py",
+        "config:tests/suite.json"
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Building and Shipping",
+      "description": "The release workflow is how ai.oxp reaches users: on v* tags it delegates to the shared plugin-release workflow in oxiguitar-packages, which runs build-oxp.sh on Linux, Windows and macOS (x86_64 and ARM64, a macOS universal binary via lipo) and packages the result as dist/ai-VERSION-SYSTEM-ARCH.oxp. The ci workflow gates every pull request: formatting, clippy and rustdoc on the MSRV (1.99), the test suite over a six-system matrix, cargo-deny, and the Features-page check.",
+      "nodeIds": [
+        "file:build-oxp.sh",
+        "pipeline:.github/workflows/release.yml",
+        "pipeline:.github/workflows/ci.yml"
+      ]
+    },
+    {
+      "order": 9,
+      "title": "The Manual",
+      "description": "The tour ends where the user starts: the mdBook manual, published to GitHub Pages by the docs workflow. how-it-works.md states the architecture in prose — the plugin's place beside the score, the one protocol, the privacy rules (a local server is used at once, a remote one asks first) — and features.md is the table of every feature and the tests that name it, the page CI checks against the repository's tests.",
+      "nodeIds": [
+        "document:docs/manual/src/how-it-works.md",
+        "document:docs/manual/src/features.md"
+      ]
+    }
+  ]
+}

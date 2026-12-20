@@ -1,0 +1,3474 @@
+{
+  "version": "1.0.0",
+  "gitCommitHash": "8a65c695a45c46028a359b52ca7484769d22cb1c",
+  "generatedAt": "2026-12-14T13:01:27.006Z",
+  "files": {
+    ".github/dependabot.yml": {
+      "filePath": ".github/dependabot.yml",
+      "contentHash": "b0ddef8a72c67cb34f232072cfcc4add23a82cc793edf2e71d5820bc98bc809b",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    ".github/pull_request_template.md": {
+      "filePath": ".github/pull_request_template.md",
+      "contentHash": "c47f34a75288774376f03a880fd7d180746f6034a5e345700913de091adc3f5f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 15,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/ci.yml": {
+      "filePath": ".github/workflows/ci.yml",
+      "contentHash": "1bcb24be05091638f04b1961aa181e1de741780402b5a7521dc459088f30504d",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 175,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/docs.yml": {
+      "filePath": ".github/workflows/docs.yml",
+      "contentHash": "409c65ec70b213493b495714f9801ba7ee30496995636e540e0520cb79bd1ddb",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 90,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/publish.yml": {
+      "filePath": ".github/workflows/publish.yml",
+      "contentHash": "801912bd940d3f64da574ae1564e8c4769fc408bb4eb350aa6e4f61f623035cc",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 29,
+      "hasStructuralAnalysis": false
+    },
+    ".github/workflows/release.yml": {
+      "filePath": ".github/workflows/release.yml",
+      "contentHash": "e5a01f1663bea5ac3c5403f0ebe67da8a4bcb819fc7f43b7d43d8f310151deac",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 40,
+      "hasStructuralAnalysis": false
+    },
+    "CHANGELOG.md": {
+      "filePath": "CHANGELOG.md",
+      "contentHash": "3a5147c3fe62699e3d9b0d990bfd93af672c8461c5e88297145c9e4a72f21f56",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 83,
+      "hasStructuralAnalysis": false
+    },
+    "CLAUDE.md": {
+      "filePath": "CLAUDE.md",
+      "contentHash": "f8c03c781209f5d91bc4497ec396fc0e3dcd4b07f83861a428c79d09626c396e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 36,
+      "hasStructuralAnalysis": false
+    },
+    "CONTRIBUTING.md": {
+      "filePath": "CONTRIBUTING.md",
+      "contentHash": "4ac2f44dfcb6452976a8988c401e1149187d75af70a96a64d5bdf43bb5949017",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 25,
+      "hasStructuralAnalysis": false
+    },
+    "Cargo.toml": {
+      "filePath": "Cargo.toml",
+      "contentHash": "f49103c2831853e0789875e7ecdcbecc9833fe5a9ae788a5cc628b462aa19c6f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 70,
+      "hasStructuralAnalysis": false
+    },
+    "README.md": {
+      "filePath": "README.md",
+      "contentHash": "aeb3ee14fa03bd4d3c2f591e2762750c5ea933bdfcb76462ff7c5afcb4b4403c",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "build-oxp.sh": {
+      "filePath": "build-oxp.sh",
+      "contentHash": "c159ce98495a1e8e7e9cf8fe8df00030b8f4c52af0aa552ea831fe9f47018511",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 79,
+      "hasStructuralAnalysis": false
+    },
+    "clippy.toml": {
+      "filePath": "clippy.toml",
+      "contentHash": "f47870687bec93d43189402220733f9f496cb22ec33914d2c35c4dc65c3ffa11",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 6,
+      "hasStructuralAnalysis": false
+    },
+    "deny.toml": {
+      "filePath": "deny.toml",
+      "contentHash": "50ae6fbf48c386df43ade17fb77e084c55fc6261a90b7551ea70cb453c2c54e9",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "docs/design.md": {
+      "filePath": "docs/design.md",
+      "contentHash": "07441e757c44ed214765e47cc24ac0e5bfc353796b7de7849e9bad780b983b01",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 68,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/book.toml": {
+      "filePath": "docs/manual/book.toml",
+      "contentHash": "a8c50c72f6a238c19035a4a3ad30046826844b4fecb1cafe87aed8e141244605",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 20,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/README.md": {
+      "filePath": "docs/manual/src/README.md",
+      "contentHash": "f8645101791df2eb4c63895d9a45d47c35589eef2218bc877c2717781520d20f",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 24,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/SUMMARY.md": {
+      "filePath": "docs/manual/src/SUMMARY.md",
+      "contentHash": "05a513f957fb5b7bd40adc60ee60e05897cdf06e2160caf802c1d60f524ba753",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 12,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/credits.md": {
+      "filePath": "docs/manual/src/credits.md",
+      "contentHash": "6676a851cbab6c0048a440ffb82a44ebf4eff108964eeeec8471794ad3187bfa",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 34,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/features.md": {
+      "filePath": "docs/manual/src/features.md",
+      "contentHash": "e9885aea00684df74f0a0881d59ceb11d832be6c2c25fd94d6e1961e3453f6fe",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 26,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/how-it-works.md": {
+      "filePath": "docs/manual/src/how-it-works.md",
+      "contentHash": "e6def8aeb1f4914bd44808a4c5f051418dacf4b60a878389ee6d4c81c7d236ee",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 30,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/install.md": {
+      "filePath": "docs/manual/src/install.md",
+      "contentHash": "07613e05271aae928ab2d70e6febc1a131cfcb3229c4eafdd2c2ec5a82943c9a",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 61,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/requirements.md": {
+      "filePath": "docs/manual/src/requirements.md",
+      "contentHash": "4d8062687991f3f9ad94d6915cb4aecd39b840c824f0c2607b200fcb55ddfd1e",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 14,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/testing.md": {
+      "filePath": "docs/manual/src/testing.md",
+      "contentHash": "cb8dc1ce170f8e42f3a15707b31df7c186688cad72bd14f783f07feffcb93b02",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 53,
+      "hasStructuralAnalysis": false
+    },
+    "docs/manual/src/use-cases.md": {
+      "filePath": "docs/manual/src/use-cases.md",
+      "contentHash": "536d002ddd04c238b0ad509b2f50d2423a8afdd9a7c48187987219918dcad515",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 101,
+      "hasStructuralAnalysis": false
+    },
+    "manifest.json": {
+      "filePath": "manifest.json",
+      "contentHash": "4e7321179ef2d59936f70211af1faef92cc61078c746deb92a863af121db8cd6",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 22,
+      "hasStructuralAnalysis": false
+    },
+    "rustfmt.toml": {
+      "filePath": "rustfmt.toml",
+      "contentHash": "d461d42d0e324e3bd489a46e068794c0358a9f542c90495ed15ee2e581cb66ad",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 4,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/apt-install.sh": {
+      "filePath": "scripts/apt-install.sh",
+      "contentHash": "d606561debc45b9bae8a67a795d18331c47808cba1641803251be82707b6b664",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 141,
+      "hasStructuralAnalysis": false
+    },
+    "scripts/test-all.py": {
+      "filePath": "scripts/test-all.py",
+      "contentHash": "374f7453d6246c4fe59ed3d51adc808dacc155e8f821ea4467b71f98dc8d97cb",
+      "functions": [
+        {
+          "name": "resolved",
+          "params": [
+            "cmd",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "run_capture",
+          "params": [
+            "cmd",
+            "cwd",
+            "env",
+            "timeout"
+          ],
+          "exported": true,
+          "lineCount": 14
+        },
+        {
+          "name": "stream",
+          "params": [
+            "cmd",
+            "out",
+            "env",
+            "on_line",
+            "cwd"
+          ],
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "load_suite",
+          "params": [],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "host_triple",
+          "params": [],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "this_os",
+          "params": [],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "this_arch",
+          "params": [],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "applies_here",
+          "params": [
+            "item"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "why_not_here",
+          "params": [
+            "item"
+          ],
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "repository",
+          "params": [
+            "suite"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "sha256_of",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "describe_corpus",
+          "params": [
+            "corpus",
+            "out"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "exe_key",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "package_name",
+          "params": [
+            "package_id"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "run_stage",
+          "params": [
+            "stage",
+            "out",
+            "env",
+            "args"
+          ],
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "run_setup",
+          "params": [
+            "step",
+            "out",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "parse_features",
+          "params": [
+            "path"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "matches",
+          "params": [
+            "token",
+            "tests"
+          ],
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "check_features",
+          "params": [
+            "path",
+            "tests",
+            "stages"
+          ],
+          "exported": true,
+          "lineCount": 31
+        },
+        {
+          "name": "version_key",
+          "params": [
+            "tag"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "latest_core_tag",
+          "params": [
+            "out"
+          ],
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "exe",
+          "params": [
+            "name"
+          ],
+          "exported": true,
+          "lineCount": 2
+        },
+        {
+          "name": "cargo_target_dir",
+          "params": [
+            "cwd",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "cargo_with_progress",
+          "params": [
+            "cmd",
+            "cwd",
+            "out",
+            "env",
+            "label"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "cache_dir",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "prepare_core",
+          "params": [
+            "args",
+            "out",
+            "env"
+          ],
+          "exported": true,
+          "lineCount": 36
+        },
+        {
+          "name": "core_reads_archives",
+          "params": [
+            "core"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "pack_plugin",
+          "params": [
+            "library",
+            "manifest",
+            "folder",
+            "file"
+          ],
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "build_plugin_files",
+          "params": [
+            "suite",
+            "args",
+            "out",
+            "env",
+            "dest",
+            "archives"
+          ],
+          "exported": true,
+          "lineCount": 27
+        },
+        {
+          "name": "run_contract",
+          "params": [
+            "core",
+            "files",
+            "out",
+            "env",
+            "needed"
+          ],
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "info_text",
+          "params": [
+            "cli",
+            "file",
+            "env",
+            "names"
+          ],
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "plugin_names",
+          "params": [
+            "suite"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "fetch_readers",
+          "params": [
+            "core",
+            "names",
+            "out",
+            "env",
+            "out_dir"
+          ],
+          "exported": true,
+          "lineCount": 15
+        },
+        {
+          "name": "corpus_through_core",
+          "params": [
+            "core",
+            "plugin_dir",
+            "corpus",
+            "cfg",
+            "out",
+            "env",
+            "out_dir",
+            "ours",
+            "readers"
+          ],
+          "exported": true,
+          "lineCount": 92
+        },
+        {
+          "name": "env_info",
+          "params": [
+            "args",
+            "suite",
+            "corpus_info"
+          ],
+          "exported": true,
+          "lineCount": 37
+        },
+        {
+          "name": "read_corpus_reports",
+          "params": [
+            "report_dir"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "tail",
+          "params": [
+            "lines",
+            "n"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "write_summary",
+          "params": [
+            "path",
+            "info",
+            "stages",
+            "results",
+            "failures",
+            "crashes",
+            "corpus_reports",
+            "features",
+            "log_name",
+            "contract_fails",
+            "hashes"
+          ],
+          "exported": true,
+          "lineCount": 107
+        },
+        {
+          "name": "main",
+          "params": [],
+          "exported": true,
+          "lineCount": 227
+        }
+      ],
+      "classes": [
+        {
+          "name": "Out",
+          "methods": [
+            "__init__",
+            "stamp",
+            "logline",
+            "section",
+            "say",
+            "_clear_bar",
+            "progress",
+            "end_progress",
+            "close"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 68
+        },
+        {
+          "name": "Cargo",
+          "methods": [
+            "__init__",
+            "_count_lock_packages",
+            "build",
+            "ident",
+            "list_tests",
+            "test_id",
+            "run"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 158
+        }
+      ],
+      "imports": [
+        {
+          "source": "argparse",
+          "specifiers": [
+            "argparse"
+          ]
+        },
+        {
+          "source": "datetime",
+          "specifiers": [
+            "_dt"
+          ]
+        },
+        {
+          "source": "hashlib",
+          "specifiers": [
+            "hashlib"
+          ]
+        },
+        {
+          "source": "json",
+          "specifiers": [
+            "json"
+          ]
+        },
+        {
+          "source": "os",
+          "specifiers": [
+            "os"
+          ]
+        },
+        {
+          "source": "platform",
+          "specifiers": [
+            "platform"
+          ]
+        },
+        {
+          "source": "re",
+          "specifiers": [
+            "re"
+          ]
+        },
+        {
+          "source": "shutil",
+          "specifiers": [
+            "shutil"
+          ]
+        },
+        {
+          "source": "subprocess",
+          "specifiers": [
+            "subprocess"
+          ]
+        },
+        {
+          "source": "sys",
+          "specifiers": [
+            "sys"
+          ]
+        },
+        {
+          "source": "threading",
+          "specifiers": [
+            "threading"
+          ]
+        },
+        {
+          "source": "time",
+          "specifiers": [
+            "time"
+          ]
+        },
+        {
+          "source": "tempfile",
+          "specifiers": [
+            "tempfile"
+          ]
+        },
+        {
+          "source": "urllib.error",
+          "specifiers": [
+            "urllib.error"
+          ]
+        },
+        {
+          "source": "urllib.parse",
+          "specifiers": [
+            "urllib.parse"
+          ]
+        },
+        {
+          "source": "urllib.request",
+          "specifiers": [
+            "urllib.request"
+          ]
+        },
+        {
+          "source": "pathlib",
+          "specifiers": [
+            "Path"
+          ]
+        }
+      ],
+      "exports": [
+        "Out",
+        "resolved",
+        "run_capture",
+        "stream",
+        "load_suite",
+        "host_triple",
+        "this_os",
+        "this_arch",
+        "applies_here",
+        "why_not_here",
+        "repository",
+        "sha256_of",
+        "describe_corpus",
+        "exe_key",
+        "package_name",
+        "Cargo",
+        "run_stage",
+        "run_setup",
+        "parse_features",
+        "matches",
+        "check_features",
+        "version_key",
+        "latest_core_tag",
+        "exe",
+        "cargo_target_dir",
+        "cargo_with_progress",
+        "cache_dir",
+        "prepare_core",
+        "core_reads_archives",
+        "pack_plugin",
+        "build_plugin_files",
+        "run_contract",
+        "info_text",
+        "plugin_names",
+        "fetch_readers",
+        "corpus_through_core",
+        "env_info",
+        "read_corpus_reports",
+        "tail",
+        "write_summary",
+        "main"
+      ],
+      "totalLines": 1394,
+      "hasStructuralAnalysis": true
+    },
+    "src/agent.rs": {
+      "filePath": "src/agent.rs",
+      "contentHash": "c9a65ac99e05ba7afd21da337c65caa478ba541937f31a75ee76a035824af28c",
+      "functions": [
+        {
+          "name": "push",
+          "owner": "Conversation",
+          "params": [
+            "entry"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "last",
+          "owner": "Conversation",
+          "params": [],
+          "returnType": "Option<&Entry>",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "with_manuals",
+          "owner": "Shared",
+          "params": [
+            "manuals"
+          ],
+          "returnType": "Shared",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "lock",
+          "owner": "Shared",
+          "params": [],
+          "returnType": "MutexGuard<'_, Conversation>",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "stop",
+          "owner": "Shared",
+          "params": [],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "clear",
+          "owner": "Shared",
+          "params": [],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "new_turn",
+          "owner": "Shared",
+          "params": [],
+          "returnType": "Arc<AtomicBool>",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "system",
+          "owner": "",
+          "params": [
+            "settings",
+            "skills"
+          ],
+          "returnType": "Value",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "ask",
+          "owner": "",
+          "params": [
+            "shared",
+            "settings",
+            "editor",
+            "question",
+            "redraw"
+          ],
+          "exported": true,
+          "lineCount": 43
+        },
+        {
+          "name": "turn",
+          "owner": "",
+          "params": [
+            "shared",
+            "settings",
+            "editor",
+            "generation",
+            "stop",
+            "redraw"
+          ],
+          "exported": false,
+          "lineCount": 147
+        },
+        {
+          "name": "describe",
+          "owner": "",
+          "params": [
+            "name",
+            "arguments"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 53
+        }
+      ],
+      "classes": [
+        {
+          "name": "Entry",
+          "methods": [],
+          "properties": [
+            "User",
+            "Assistant",
+            "Tool",
+            "Error",
+            "Notice"
+          ],
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "Line",
+          "methods": [],
+          "properties": [
+            "entry",
+            "time"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Conversation",
+          "methods": [
+            "push",
+            "last"
+          ],
+          "properties": [
+            "lines",
+            "messages",
+            "running",
+            "status",
+            "generation",
+            "waiting"
+          ],
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "Shared",
+          "methods": [
+            "with_manuals",
+            "lock",
+            "stop",
+            "clear",
+            "new_turn"
+          ],
+          "properties": [
+            "conversation",
+            "stop",
+            "manuals"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::sync::atomic",
+          "specifiers": [
+            "AtomicBool",
+            "Ordering"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex",
+            "MutexGuard",
+            "PoisonError"
+          ]
+        },
+        {
+          "source": "std::time",
+          "specifiers": [
+            "Duration",
+            "Instant"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::serde_json",
+          "specifiers": [
+            "Value",
+            "json"
+          ]
+        },
+        {
+          "source": "crate::client",
+          "specifiers": [
+            "Client"
+          ]
+        },
+        {
+          "source": "crate::manuals",
+          "specifiers": [
+            "Library"
+          ]
+        },
+        {
+          "source": "crate::settings",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "crate::skills",
+          "specifiers": [
+            "self",
+            "Skill"
+          ]
+        },
+        {
+          "source": "crate::tools",
+          "specifiers": [
+            "self",
+            "Editor",
+            "Workspace"
+          ]
+        }
+      ],
+      "exports": [
+        "Entry",
+        "Line",
+        "Conversation",
+        "push",
+        "last",
+        "Shared",
+        "with_manuals",
+        "lock",
+        "stop",
+        "clear",
+        "system",
+        "ask",
+        "describe"
+      ],
+      "totalLines": 722,
+      "hasStructuralAnalysis": true
+    },
+    "src/client.rs": {
+      "filePath": "src/client.rs",
+      "contentHash": "dac089f9ef5289860328b55d74754518d746afe3bdb383719537632af8d6e1f3",
+      "functions": [
+        {
+          "name": "message",
+          "owner": "Completion",
+          "params": [],
+          "returnType": "Value",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "new",
+          "owner": "Client",
+          "params": [
+            "settings"
+          ],
+          "returnType": "Client",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "agent",
+          "owner": "Client",
+          "params": [],
+          "returnType": "ureq::Agent",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "request",
+          "owner": "Client",
+          "params": [
+            "endpoint"
+          ],
+          "returnType": "Result<RequestParts, String>",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "models",
+          "owner": "Client",
+          "params": [],
+          "returnType": "Result<Vec<String>, String>",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "complete",
+          "owner": "Client",
+          "params": [
+            "body",
+            "cancel",
+            "delta"
+          ],
+          "returnType": "Result<Completion, String>",
+          "exported": true,
+          "lineCount": 66
+        },
+        {
+          "name": "network",
+          "owner": "",
+          "params": [
+            "url",
+            "e"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "server_error",
+          "owner": "",
+          "params": [
+            "status",
+            "text"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "parse_models",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "Result<Vec<String>, String>",
+          "exported": true,
+          "lineCount": 21
+        },
+        {
+          "name": "parse_whole",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "Result<Completion, String>",
+          "exported": true,
+          "lineCount": 35
+        },
+        {
+          "name": "arguments",
+          "owner": "",
+          "params": [
+            "v"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "feed",
+          "owner": "Events",
+          "params": [
+            "line"
+          ],
+          "returnType": "Result<Fed, String>",
+          "exported": true,
+          "lineCount": 54
+        },
+        {
+          "name": "finish",
+          "owner": "Events",
+          "params": [],
+          "returnType": "Completion",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [
+        {
+          "name": "ToolCall",
+          "methods": [],
+          "properties": [
+            "id",
+            "name",
+            "arguments"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "Completion",
+          "methods": [
+            "message"
+          ],
+          "properties": [
+            "content",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "Client",
+          "methods": [
+            "new",
+            "agent",
+            "request",
+            "models",
+            "complete"
+          ],
+          "properties": [
+            "settings"
+          ],
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "RequestParts",
+          "methods": [],
+          "properties": [
+            "url",
+            "headers"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "Fed",
+          "methods": [],
+          "properties": [
+            "Text",
+            "Done",
+            "Nothing"
+          ],
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "Events",
+          "methods": [
+            "feed",
+            "finish"
+          ],
+          "properties": [
+            "content",
+            "calls"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::io",
+          "specifiers": [
+            "BufRead"
+          ]
+        },
+        {
+          "source": "std::sync::atomic",
+          "specifiers": [
+            "AtomicBool",
+            "Ordering"
+          ]
+        },
+        {
+          "source": "std::time",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::serde_json",
+          "specifiers": [
+            "self",
+            "Value",
+            "json"
+          ]
+        },
+        {
+          "source": "crate::settings",
+          "specifiers": [
+            "Settings"
+          ]
+        }
+      ],
+      "exports": [
+        "ToolCall",
+        "Completion",
+        "message",
+        "Client",
+        "new",
+        "models",
+        "complete",
+        "server_error",
+        "parse_models",
+        "parse_whole",
+        "Fed",
+        "Events",
+        "feed",
+        "finish"
+      ],
+      "totalLines": 481,
+      "hasStructuralAnalysis": true
+    },
+    "src/lib.rs": {
+      "filePath": "src/lib.rs",
+      "contentHash": "a4fef548e2fed2f03b4f02cce646fed189ad90224844c6adab21852dc0710776",
+      "functions": [
+        {
+          "name": "run",
+          "owner": null,
+          "params": [
+            "_options"
+          ],
+          "returnType": "Result<String, Error>",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "start",
+          "owner": null,
+          "params": [
+            "host"
+          ],
+          "returnType": "Result<AiPlugin, Error>",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "tool",
+          "owner": null,
+          "params": [
+            "id"
+          ],
+          "returnType": "Option<&dyn Tool>",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "ui",
+          "owner": null,
+          "params": [],
+          "returnType": "Option<&dyn Ui>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "shown",
+          "owner": null,
+          "params": [
+            "view",
+            "_track"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "callback",
+          "owner": null,
+          "params": [
+            "view",
+            "callback",
+            "args"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "closed",
+          "owner": null,
+          "params": [
+            "view",
+            "_accepted"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "AiPlugin",
+          "methods": [
+            "start",
+            "tool",
+            "ui",
+            "shown",
+            "callback",
+            "closed"
+          ],
+          "properties": [
+            "chat",
+            "settings"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin",
+          "specifiers": [
+            "Error",
+            "Host",
+            "Plugin",
+            "Tool",
+            "TrackView",
+            "Ui",
+            "Value"
+          ]
+        }
+      ],
+      "exports": [
+        "AiPlugin"
+      ],
+      "totalLines": 170,
+      "hasStructuralAnalysis": true
+    },
+    "src/links.rs": {
+      "filePath": "src/links.rs",
+      "contentHash": "27db681ef8791d7ed2141a375782ea55c2bd7af14b9fdc26385470250e79db9e",
+      "functions": [
+        {
+          "name": "opener",
+          "owner": "",
+          "params": [
+            "url"
+          ],
+          "returnType": "Command",
+          "exported": false,
+          "lineCount": 21
+        },
+        {
+          "name": "open",
+          "owner": "",
+          "params": [
+            "url"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": true,
+          "lineCount": 17
+        }
+      ],
+      "classes": [],
+      "imports": [
+        {
+          "source": "std::process",
+          "specifiers": [
+            "Command",
+            "Stdio"
+          ]
+        }
+      ],
+      "exports": [
+        "open"
+      ],
+      "totalLines": 71,
+      "hasStructuralAnalysis": true
+    },
+    "src/manuals.rs": {
+      "filePath": "src/manuals.rs",
+      "contentHash": "442620d273ed6d037796bddc38b76d997ddee3b0cbdebb4194057aa8ca17c2ff",
+      "functions": [
+        {
+          "name": "from_html",
+          "owner": "Manual",
+          "params": [
+            "html"
+          ],
+          "returnType": "Result<Manual, String>",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "contents",
+          "owner": "Manual",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "search",
+          "owner": "Manual",
+          "params": [
+            "words",
+            "most"
+          ],
+          "returnType": "Vec<usize>",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "find",
+          "owner": "Manual",
+          "params": [
+            "which"
+          ],
+          "returnType": "Option<usize>",
+          "exported": true,
+          "lineCount": 16
+        },
+        {
+          "name": "split_words",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "impl Iterator<Item = String> + '_",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "tidy",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 18
+        },
+        {
+          "name": "whole_book",
+          "owner": "",
+          "params": [
+            "address"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 8
+        },
+        {
+          "name": "fetch",
+          "owner": "",
+          "params": [
+            "address"
+          ],
+          "returnType": "Result<Option<Vec<u8>>, String>",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "default",
+          "owner": null,
+          "params": [],
+          "returnType": "Library",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "fmt",
+          "owner": null,
+          "params": [
+            "f"
+          ],
+          "returnType": "std::fmt::Result",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "with_fetch",
+          "owner": "Library",
+          "params": [
+            "fetch"
+          ],
+          "returnType": "Library",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "manual",
+          "owner": "Library",
+          "params": [
+            "address"
+          ],
+          "returnType": "Result<Arc<Manual>, String>",
+          "exported": true,
+          "lineCount": 30
+        }
+      ],
+      "classes": [
+        {
+          "name": "Manual",
+          "methods": [
+            "from_html",
+            "contents",
+            "search",
+            "find"
+          ],
+          "properties": [
+            "sections"
+          ],
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "Section",
+          "methods": [],
+          "properties": [
+            "title",
+            "level",
+            "text"
+          ],
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "Library",
+          "methods": [
+            "default",
+            "fmt",
+            "with_fetch",
+            "manual"
+          ],
+          "properties": [
+            "fetch",
+            "read"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::collections",
+          "specifiers": [
+            "HashMap"
+          ]
+        },
+        {
+          "source": "std::io",
+          "specifiers": [
+            "Read"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex",
+            "PoisonError"
+          ]
+        },
+        {
+          "source": "std::time",
+          "specifiers": [
+            "Duration"
+          ]
+        },
+        {
+          "source": "html2text::render",
+          "specifiers": [
+            "RichAnnotation"
+          ]
+        }
+      ],
+      "exports": [
+        "Manual",
+        "Section",
+        "from_html",
+        "contents",
+        "search",
+        "find",
+        "whole_book",
+        "fetch",
+        "Library",
+        "with_fetch",
+        "manual"
+      ],
+      "totalLines": 390,
+      "hasStructuralAnalysis": true
+    },
+    "src/notation.rs": {
+      "filePath": "src/notation.rs",
+      "contentHash": "4dbee82da12f83863a891923a5704112d6729b27c0af8ea1b37118e09e9d67fe",
+      "functions": [
+        {
+          "name": "pitch_name",
+          "owner": "",
+          "params": [
+            "p"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "parse_pitch",
+          "owner": "",
+          "params": [
+            "name"
+          ],
+          "returnType": "Option<u8>",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "duration_code",
+          "owner": "",
+          "params": [
+            "d"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "usual_time",
+          "owner": "",
+          "params": [
+            "notes"
+          ],
+          "returnType": "Option<u8>",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "parse_duration",
+          "owner": "",
+          "params": [
+            "code"
+          ],
+          "returnType": "Result<Duration, String>",
+          "exported": true,
+          "lineCount": 46
+        },
+        {
+          "name": "length",
+          "owner": "",
+          "params": [
+            "d"
+          ],
+          "returnType": "f64",
+          "exported": true,
+          "lineCount": 24
+        },
+        {
+          "name": "note_text",
+          "owner": "",
+          "params": [
+            "n",
+            "drums"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 9
+        },
+        {
+          "name": "beat_text",
+          "owner": "",
+          "params": [
+            "b",
+            "drums"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 23
+        },
+        {
+          "name": "note_effects",
+          "owner": "",
+          "params": [
+            "fx"
+          ],
+          "returnType": "Vec<&'static str>",
+          "exported": false,
+          "lineCount": 45
+        },
+        {
+          "name": "beat_effects",
+          "owner": "",
+          "params": [
+            "b"
+          ],
+          "returnType": "Vec<String>",
+          "exported": false,
+          "lineCount": 41
+        },
+        {
+          "name": "voice_effects",
+          "owner": "",
+          "params": [
+            "v",
+            "drums"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 30
+        },
+        {
+          "name": "voice_text",
+          "owner": "",
+          "params": [
+            "v",
+            "drums"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "key_name",
+          "owner": "",
+          "params": [
+            "k"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "parse_key",
+          "owner": "",
+          "params": [
+            "name"
+          ],
+          "returnType": "Result<KeySignature, String>",
+          "exported": true,
+          "lineCount": 41
+        },
+        {
+          "name": "program_name",
+          "owner": "",
+          "params": [
+            "p"
+          ],
+          "returnType": "&'static str",
+          "exported": true,
+          "lineCount": 22
+        },
+        {
+          "name": "overview",
+          "owner": "",
+          "params": [
+            "score"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 89
+        },
+        {
+          "name": "read_bars",
+          "owner": "",
+          "params": [
+            "score",
+            "track",
+            "staff",
+            "from",
+            "to"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 79
+        },
+        {
+          "name": "parse_note",
+          "owner": "",
+          "params": [
+            "token"
+          ],
+          "returnType": "Result<(Wrote, bool), String>",
+          "exported": false,
+          "lineCount": 33
+        },
+        {
+          "name": "parse_bar",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "Result<Vec<ReadBeat>, String>",
+          "exported": false,
+          "lineCount": 38
+        },
+        {
+          "name": "finger",
+          "owner": "",
+          "params": [
+            "pitch",
+            "tuning",
+            "capo",
+            "frets",
+            "used"
+          ],
+          "returnType": "Option<(u8, u8)>",
+          "exported": false,
+          "lineCount": 15
+        },
+        {
+          "name": "write_bars",
+          "owner": "",
+          "params": [
+            "score",
+            "track",
+            "staff",
+            "voice",
+            "from",
+            "bars"
+          ],
+          "returnType": "Result<Written, String>",
+          "exported": true,
+          "lineCount": 158
+        },
+        {
+          "name": "round",
+          "owner": "",
+          "params": [
+            "v"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "add_bar",
+          "owner": "",
+          "params": [
+            "score"
+          ],
+          "exported": true,
+          "lineCount": 38
+        },
+        {
+          "name": "empty_bar",
+          "owner": "",
+          "params": [
+            "clef"
+          ],
+          "returnType": "Bar",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "tempo_at_start",
+          "owner": "",
+          "params": [
+            "bpm"
+          ],
+          "returnType": "oxiguitar_plugin::score::TempoChange",
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "classes": [
+        {
+          "name": "Wrote",
+          "methods": [],
+          "properties": [
+            "Fret",
+            "Pitch",
+            "Drum"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "Written",
+          "methods": [],
+          "properties": [
+            "bars",
+            "added",
+            "uneven"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "imports": [
+        {
+          "source": "oxiguitar_plugin::score",
+          "specifiers": [
+            "BeatKind"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::score",
+          "specifiers": [
+            "Bar",
+            "Beat",
+            "MasterBar",
+            "Note",
+            "Score",
+            "Voice"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::score",
+          "specifiers": [
+            "BeatEffects",
+            "Clef",
+            "Duration",
+            "Dynamic",
+            "KeyMode",
+            "KeySignature",
+            "NoteEffects",
+            "NotePlace",
+            "NoteValue",
+            "Pitch",
+            "Ratio",
+            "TimeSignature",
+            "Tuplet"
+          ]
+        }
+      ],
+      "exports": [
+        "pitch_name",
+        "parse_pitch",
+        "duration_code",
+        "parse_duration",
+        "length",
+        "beat_text",
+        "voice_effects",
+        "voice_text",
+        "key_name",
+        "parse_key",
+        "program_name",
+        "overview",
+        "read_bars",
+        "Written",
+        "write_bars",
+        "add_bar",
+        "empty_bar",
+        "tempo_at_start"
+      ],
+      "totalLines": 1159,
+      "hasStructuralAnalysis": true
+    },
+    "src/settings.rs": {
+      "filePath": "src/settings.rs",
+      "contentHash": "0f41d05676ca7d81bf6948d8b4fadde9309451de92298737088ccf6f96419751",
+      "functions": [
+        {
+          "name": "preset",
+          "owner": "",
+          "params": [
+            "id"
+          ],
+          "returnType": "&'static Preset",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "default",
+          "owner": null,
+          "params": [],
+          "returnType": "Settings",
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "from_json",
+          "owner": "Settings",
+          "params": [
+            "json"
+          ],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 5
+        },
+        {
+          "name": "from_map",
+          "owner": "Settings",
+          "params": [
+            "map"
+          ],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "to_map",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "serde_json::Map<String, serde_json::Value>",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "load",
+          "owner": "Settings",
+          "params": [
+            "host"
+          ],
+          "returnType": "Settings",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "to_json",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "apply_preset",
+          "owner": "Settings",
+          "params": [
+            "id"
+          ],
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "url",
+          "owner": "Settings",
+          "params": [
+            "endpoint"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": true,
+          "lineCount": 33
+        },
+        {
+          "name": "server",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "is_local",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 13
+        },
+        {
+          "name": "may_send",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "bool",
+          "exported": true,
+          "lineCount": 3
+        },
+        {
+          "name": "key",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "headers",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "Result<Vec<(String, String)>, String>",
+          "exported": true,
+          "lineCount": 26
+        },
+        {
+          "name": "temperature",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "Result<Option<f64>, String>",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "max_tokens",
+          "owner": "Settings",
+          "params": [],
+          "returnType": "Result<Option<u32>, String>",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "serde_json_value",
+          "owner": "",
+          "params": [
+            "json"
+          ],
+          "returnType": "Option<serde_json::Value>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "is_header_name",
+          "owner": "",
+          "params": [
+            "name"
+          ],
+          "returnType": "bool",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "Preset",
+          "methods": [],
+          "properties": [
+            "id",
+            "name",
+            "scheme",
+            "host",
+            "port",
+            "path",
+            "needs_key",
+            "keys_at"
+          ],
+          "exported": true,
+          "lineCount": 18
+        },
+        {
+          "name": "Settings",
+          "methods": [
+            "default",
+            "from_json",
+            "from_map",
+            "to_map",
+            "load",
+            "to_json",
+            "apply_preset",
+            "url",
+            "server",
+            "is_local",
+            "may_send",
+            "key",
+            "headers",
+            "temperature",
+            "max_tokens"
+          ],
+          "properties": [
+            "preset",
+            "scheme",
+            "host",
+            "port",
+            "path",
+            "query",
+            "api_key",
+            "api_key_env",
+            "auth_header",
+            "auth_prefix",
+            "extra_headers",
+            "model",
+            "temperature",
+            "max_tokens",
+            "timeout",
+            "max_steps",
+            "stream",
+            "instructions",
+            "allowed"
+          ],
+          "exported": true,
+          "lineCount": 45
+        }
+      ],
+      "imports": [
+        {
+          "source": "serde",
+          "specifiers": [
+            "Deserialize",
+            "Serialize"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin",
+          "specifiers": [
+            "serde_json"
+          ]
+        }
+      ],
+      "exports": [
+        "Preset",
+        "preset",
+        "Settings",
+        "from_json",
+        "from_map",
+        "to_map",
+        "load",
+        "to_json",
+        "apply_preset",
+        "url",
+        "server",
+        "is_local",
+        "may_send",
+        "key",
+        "headers",
+        "temperature",
+        "max_tokens"
+      ],
+      "totalLines": 554,
+      "hasStructuralAnalysis": true
+    },
+    "src/skills.rs": {
+      "filePath": "src/skills.rs",
+      "contentHash": "ce2063c21e8a89b4f21051a77412896c2d48daec00c6ee87efa2c94467dc3cad",
+      "functions": [
+        {
+          "name": "parse",
+          "owner": "",
+          "params": [
+            "text",
+            "fallback"
+          ],
+          "returnType": "Result<Skill, String>",
+          "exported": true,
+          "lineCount": 45
+        },
+        {
+          "name": "split_header",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "(&str, &str)",
+          "exported": false,
+          "lineCount": 16
+        },
+        {
+          "name": "unquote",
+          "owner": "",
+          "params": [
+            "value"
+          ],
+          "returnType": "&str",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "one_line",
+          "owner": "",
+          "params": [
+            "text"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "load",
+          "owner": "",
+          "params": [
+            "folders"
+          ],
+          "returnType": "Loaded",
+          "exported": true,
+          "lineCount": 58
+        },
+        {
+          "name": "shown",
+          "owner": "",
+          "params": [
+            "path"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 11
+        },
+        {
+          "name": "read",
+          "owner": "",
+          "params": [
+            "path",
+            "fallback"
+          ],
+          "returnType": "Result<Skill, String>",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "prompt",
+          "owner": "",
+          "params": [
+            "skills"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "find",
+          "owner": "",
+          "params": [
+            "skills",
+            "name"
+          ],
+          "returnType": "Option<&'a Skill>",
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "Skill",
+          "methods": [],
+          "properties": [
+            "name",
+            "description",
+            "always",
+            "text"
+          ],
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "Loaded",
+          "methods": [],
+          "properties": [
+            "skills",
+            "problems"
+          ],
+          "exported": true,
+          "lineCount": 6
+        }
+      ],
+      "imports": [
+        {
+          "source": "std",
+          "specifiers": [
+            "fs"
+          ]
+        },
+        {
+          "source": "std::path",
+          "specifiers": [
+            "Path",
+            "PathBuf"
+          ]
+        }
+      ],
+      "exports": [
+        "Skill",
+        "Loaded",
+        "parse",
+        "load",
+        "prompt",
+        "find"
+      ],
+      "totalLines": 352,
+      "hasStructuralAnalysis": true
+    },
+    "src/tools.rs": {
+      "filePath": "src/tools.rs",
+      "contentHash": "2ee9aa26373cbee4582a1600f9e04cd3ad1482b85ab34364a6ec4e26ef253600",
+      "functions": [
+        {
+          "name": "score",
+          "owner": null,
+          "params": [],
+          "returnType": "Result<Option<(u64, Score)>, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "apply",
+          "owner": null,
+          "params": [
+            "revision",
+            "name",
+            "score"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "selection",
+          "owner": null,
+          "params": [],
+          "returnType": "Result<Option<Selection>, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "select",
+          "owner": null,
+          "params": [
+            "selection"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "tools",
+          "owner": null,
+          "params": [],
+          "returnType": "Result<Vec<ToolEntry>, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "run_tool",
+          "owner": null,
+          "params": [
+            "owner",
+            "tool",
+            "options"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "packages",
+          "owner": null,
+          "params": [],
+          "returnType": "Result<Vec<Package>, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "skill_folders",
+          "owner": null,
+          "params": [],
+          "returnType": "Vec<std::path::PathBuf>",
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "find_package",
+          "owner": "",
+          "params": [
+            "packages",
+            "name"
+          ],
+          "returnType": "Result<&'p Package, String>",
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "definitions",
+          "owner": "",
+          "params": [
+            "skills"
+          ],
+          "returnType": "Value",
+          "exported": true,
+          "lineCount": 123
+        },
+        {
+          "name": "new",
+          "owner": "Workspace<'a>",
+          "params": [
+            "editor"
+          ],
+          "returnType": "Workspace<'a>",
+          "exported": true,
+          "lineCount": 10
+        },
+        {
+          "name": "with_skills",
+          "owner": "Workspace<'a>",
+          "params": [
+            "skills"
+          ],
+          "returnType": "Workspace<'a>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "with_manuals",
+          "owner": "Workspace<'a>",
+          "params": [
+            "library"
+          ],
+          "returnType": "Workspace<'a>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "score",
+          "owner": "Workspace<'a>",
+          "params": [],
+          "returnType": "Result<&mut Score, String>",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "changed",
+          "owner": "Workspace<'a>",
+          "params": [
+            "what"
+          ],
+          "exported": false,
+          "lineCount": 4
+        },
+        {
+          "name": "flush",
+          "owner": "Workspace<'a>",
+          "params": [],
+          "returnType": "Result<Option<String>, String>",
+          "exported": true,
+          "lineCount": 19
+        },
+        {
+          "name": "call",
+          "owner": "Workspace<'a>",
+          "params": [
+            "name",
+            "arguments"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "dispatch",
+          "owner": "Workspace<'a>",
+          "params": [
+            "name",
+            "args"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 133
+        },
+        {
+          "name": "list_manuals",
+          "owner": "Workspace<'a>",
+          "params": [],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 22
+        },
+        {
+          "name": "read_manual",
+          "owner": "Workspace<'a>",
+          "params": [
+            "args"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 67
+        },
+        {
+          "name": "track",
+          "owner": "Workspace<'a>",
+          "params": [
+            "args",
+            "key"
+          ],
+          "returnType": "Result<usize, String>",
+          "exported": false,
+          "lineCount": 13
+        },
+        {
+          "name": "add_track",
+          "owner": "Workspace<'a>",
+          "params": [
+            "args"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 114
+        },
+        {
+          "name": "set_bars",
+          "owner": "Workspace<'a>",
+          "params": [
+            "args"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 104
+        },
+        {
+          "name": "score_markers",
+          "owner": "",
+          "params": [
+            "bars"
+          ],
+          "returnType": "usize",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "next_letter",
+          "owner": "",
+          "params": [
+            "count"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "describe_selection",
+          "owner": "",
+          "params": [
+            "selection"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 53
+        },
+        {
+          "name": "number",
+          "owner": "",
+          "params": [
+            "args",
+            "key"
+          ],
+          "returnType": "Result<usize, String>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "optional",
+          "owner": "",
+          "params": [
+            "args",
+            "key"
+          ],
+          "returnType": "Result<Option<usize>, String>",
+          "exported": false,
+          "lineCount": 17
+        },
+        {
+          "name": "text",
+          "owner": "",
+          "params": [
+            "args",
+            "key"
+          ],
+          "returnType": "Result<String, String>",
+          "exported": false,
+          "lineCount": 6
+        }
+      ],
+      "classes": [
+        {
+          "name": "Editor",
+          "methods": [
+            "score",
+            "apply",
+            "selection",
+            "select",
+            "tools",
+            "run_tool",
+            "packages",
+            "skill_folders"
+          ],
+          "properties": [],
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "Workspace",
+          "methods": [],
+          "properties": [
+            "editor",
+            "skills",
+            "manuals",
+            "copy",
+            "dirty",
+            "changes"
+          ],
+          "exported": true,
+          "lineCount": 8
+        }
+      ],
+      "imports": [
+        {
+          "source": "oxiguitar_plugin::api::event",
+          "specifiers": [
+            "Position"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::score",
+          "specifiers": [
+            "Color",
+            "Instrument",
+            "Marker",
+            "Mix",
+            "Pitch",
+            "TimeSignature"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::score",
+          "specifiers": [
+            "Score",
+            "Staff",
+            "Track"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin::serde_json",
+          "specifiers": [
+            "self",
+            "Map",
+            "Value",
+            "json"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin",
+          "specifiers": [
+            "Host",
+            "Package",
+            "Selection",
+            "ToolEntry"
+          ]
+        },
+        {
+          "source": "crate::manuals",
+          "specifiers": [
+            "Library"
+          ]
+        },
+        {
+          "source": "crate",
+          "specifiers": [
+            "notation"
+          ]
+        },
+        {
+          "source": "crate::skills",
+          "specifiers": [
+            "self",
+            "Skill"
+          ]
+        }
+      ],
+      "exports": [
+        "Editor",
+        "definitions",
+        "Workspace",
+        "new",
+        "with_skills",
+        "with_manuals",
+        "flush",
+        "call",
+        "describe_selection"
+      ],
+      "totalLines": 1332,
+      "hasStructuralAnalysis": true
+    },
+    "src/ui/chat.rs": {
+      "filePath": "src/ui/chat.rs",
+      "contentHash": "dfb5a611cb34d31b5c11a4362f0e86a5ed16c026809cbaffd3592e73fc37c91d",
+      "functions": [
+        {
+          "name": "fmt",
+          "owner": null,
+          "params": [
+            "f"
+          ],
+          "returnType": "std::fmt::Result",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "visible",
+          "owner": "",
+          "params": [
+            "s"
+          ],
+          "returnType": "String",
+          "exported": true,
+          "lineCount": 20
+        },
+        {
+          "name": "entry",
+          "owner": "",
+          "params": [
+            "line"
+          ],
+          "returnType": "Value",
+          "exported": false,
+          "lineCount": 24
+        },
+        {
+          "name": "properties",
+          "owner": "",
+          "params": [
+            "shared"
+          ],
+          "returnType": "Vec<(String, Value)>",
+          "exported": true,
+          "lineCount": 17
+        },
+        {
+          "name": "new",
+          "owner": "Chat",
+          "params": [
+            "host",
+            "shared",
+            "editor"
+          ],
+          "returnType": "Chat",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "show",
+          "owner": "Chat",
+          "params": [],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 4
+        },
+        {
+          "name": "redraw",
+          "owner": "Chat",
+          "params": [],
+          "returnType": "Arc<dyn Fn() + Send + Sync>",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "submit",
+          "owner": "Chat",
+          "params": [
+            "question"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "allow",
+          "owner": "Chat",
+          "params": [],
+          "exported": false,
+          "lineCount": 23
+        },
+        {
+          "name": "callback",
+          "owner": "Chat",
+          "params": [
+            "callback",
+            "args"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 11
+        }
+      ],
+      "classes": [
+        {
+          "name": "Chat",
+          "methods": [
+            "fmt",
+            "new",
+            "show",
+            "redraw",
+            "submit",
+            "allow",
+            "callback"
+          ],
+          "properties": [
+            "host",
+            "shared",
+            "editor"
+          ],
+          "exported": true,
+          "lineCount": 5
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin",
+          "specifiers": [
+            "Error",
+            "Host",
+            "Value"
+          ]
+        },
+        {
+          "source": "crate::agent",
+          "specifiers": [
+            "self",
+            "Entry",
+            "Line",
+            "Shared"
+          ]
+        },
+        {
+          "source": "crate::settings",
+          "specifiers": [
+            "Settings"
+          ]
+        },
+        {
+          "source": "crate::tools",
+          "specifiers": [
+            "Editor"
+          ]
+        }
+      ],
+      "exports": [
+        "Chat",
+        "visible",
+        "properties",
+        "new",
+        "show",
+        "callback"
+      ],
+      "totalLines": 282,
+      "hasStructuralAnalysis": true
+    },
+    "src/ui/mod.rs": {
+      "filePath": "src/ui/mod.rs",
+      "contentHash": "3393a8d21dac05843f9987040332e06fcff6d114f6558f491fae5bd544511449",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 9,
+      "hasStructuralAnalysis": true
+    },
+    "src/ui/settings_window.rs": {
+      "filePath": "src/ui/settings_window.rs",
+      "contentHash": "6ddc288cf81efc58f015fb2ffb2d83af8a5f3d0a51e978d754617840e04ae5ad",
+      "functions": [
+        {
+          "name": "property",
+          "owner": "",
+          "params": [
+            "id"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "value",
+          "owner": "",
+          "params": [
+            "s",
+            "id"
+          ],
+          "returnType": "String",
+          "exported": false,
+          "lineCount": 20
+        },
+        {
+          "name": "set",
+          "owner": "",
+          "params": [
+            "s",
+            "id",
+            "v"
+          ],
+          "returnType": "Result<(), String>",
+          "exported": false,
+          "lineCount": 29
+        },
+        {
+          "name": "open",
+          "owner": "Draft",
+          "params": [
+            "s"
+          ],
+          "returnType": "Draft",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "current",
+          "owner": "Draft",
+          "params": [],
+          "returnType": "(Settings, Option<String>)",
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "fill",
+          "owner": "Draft",
+          "params": [
+            "s"
+          ],
+          "exported": false,
+          "lineCount": 5
+        },
+        {
+          "name": "properties",
+          "owner": "Draft",
+          "params": [
+            "texts"
+          ],
+          "returnType": "Vec<(String, Value)>",
+          "exported": false,
+          "lineCount": 78
+        },
+        {
+          "name": "property_names",
+          "owner": "",
+          "params": [],
+          "returnType": "Vec<String>",
+          "exported": true,
+          "lineCount": 7
+        },
+        {
+          "name": "lock",
+          "owner": "",
+          "params": [
+            "d"
+          ],
+          "returnType": "MutexGuard<'_, Draft>",
+          "exported": false,
+          "lineCount": 3
+        },
+        {
+          "name": "number",
+          "owner": "",
+          "params": [
+            "args",
+            "i"
+          ],
+          "returnType": "Option<usize>",
+          "exported": false,
+          "lineCount": 6
+        },
+        {
+          "name": "new",
+          "owner": "SettingsWindow",
+          "params": [
+            "host"
+          ],
+          "returnType": "SettingsWindow",
+          "exported": true,
+          "lineCount": 6
+        },
+        {
+          "name": "open",
+          "owner": "SettingsWindow",
+          "params": [],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 11
+        },
+        {
+          "name": "shown",
+          "owner": "SettingsWindow",
+          "params": [],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 9
+        },
+        {
+          "name": "load_models",
+          "owner": "SettingsWindow",
+          "params": [
+            "d"
+          ],
+          "exported": false,
+          "lineCount": 39
+        },
+        {
+          "name": "change",
+          "owner": "SettingsWindow",
+          "params": [
+            "d",
+            "callback",
+            "args"
+          ],
+          "returnType": "Result<bool, Error>",
+          "exported": false,
+          "lineCount": 63
+        },
+        {
+          "name": "callback",
+          "owner": "SettingsWindow",
+          "params": [
+            "callback",
+            "args"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 12
+        },
+        {
+          "name": "finish",
+          "owner": "SettingsWindow",
+          "params": [
+            "ok"
+          ],
+          "returnType": "Result<(), Error>",
+          "exported": true,
+          "lineCount": 18
+        }
+      ],
+      "classes": [
+        {
+          "name": "Draft",
+          "methods": [
+            "open",
+            "current",
+            "fill",
+            "properties"
+          ],
+          "properties": [
+            "settings",
+            "texts",
+            "show_key",
+            "models",
+            "status",
+            "loading",
+            "picked_server"
+          ],
+          "exported": false,
+          "lineCount": 12
+        },
+        {
+          "name": "SettingsWindow",
+          "methods": [
+            "new",
+            "open",
+            "shown",
+            "load_models",
+            "change",
+            "callback",
+            "finish"
+          ],
+          "properties": [
+            "host",
+            "draft"
+          ],
+          "exported": true,
+          "lineCount": 4
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::collections",
+          "specifiers": [
+            "HashMap"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex",
+            "MutexGuard",
+            "PoisonError"
+          ]
+        },
+        {
+          "source": "oxiguitar_plugin",
+          "specifiers": [
+            "Error",
+            "ErrorKind",
+            "Host",
+            "Level",
+            "Value"
+          ]
+        },
+        {
+          "source": "crate::client",
+          "specifiers": [
+            "Client"
+          ]
+        },
+        {
+          "source": "crate::settings",
+          "specifiers": [
+            "PRESETS",
+            "Settings"
+          ]
+        }
+      ],
+      "exports": [
+        "property_names",
+        "SettingsWindow",
+        "new",
+        "open",
+        "shown",
+        "callback",
+        "finish"
+      ],
+      "totalLines": 527,
+      "hasStructuralAnalysis": true
+    },
+    "tests/contract.rs": {
+      "filePath": "tests/contract.rs",
+      "contentHash": "ad4a994b9d57253a6aa37454be9ab456e90036f674f419cc28cc14cc216c6b4c",
+      "functions": [
+        {
+          "name": "ours",
+          "owner": "",
+          "params": [],
+          "returnType": "&'static Path",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "the_plugin_file_keeps_the_contract",
+          "owner": "",
+          "params": [],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "notify",
+          "owner": null,
+          "params": [
+            "_level",
+            "_text"
+          ],
+          "exported": false,
+          "lineCount": 1
+        },
+        {
+          "name": "set_view",
+          "owner": null,
+          "params": [
+            "view",
+            "properties"
+          ],
+          "exported": false,
+          "lineCount": 7
+        },
+        {
+          "name": "get",
+          "owner": "Window",
+          "params": [
+            "view",
+            "name"
+          ],
+          "returnType": "Option<Value>",
+          "exported": false,
+          "lineCount": 8
+        },
+        {
+          "name": "a_question_goes_through_the_host",
+          "owner": "",
+          "params": [],
+          "exported": false,
+          "lineCount": 54
+        }
+      ],
+      "classes": [
+        {
+          "name": "Window",
+          "methods": [
+            "notify",
+            "set_view",
+            "get"
+          ],
+          "properties": [
+            "properties"
+          ],
+          "exported": false,
+          "lineCount": 3
+        }
+      ],
+      "imports": [
+        {
+          "source": "std::path",
+          "specifiers": [
+            "Path",
+            "PathBuf"
+          ]
+        },
+        {
+          "source": "std::sync",
+          "specifiers": [
+            "Arc",
+            "Mutex",
+            "OnceLock"
+          ]
+        },
+        {
+          "source": "std::time",
+          "specifiers": [
+            "Duration",
+            "Instant"
+          ]
+        },
+        {
+          "source": "oxiguitar_host::api::view",
+          "specifiers": [
+            "Value"
+          ]
+        },
+        {
+          "source": "oxiguitar_host",
+          "specifiers": [
+            "Core",
+            "Level",
+            "Plugins",
+            "SharedSettings",
+            "ViewId"
+          ]
+        }
+      ],
+      "exports": [],
+      "totalLines": 122,
+      "hasStructuralAnalysis": true
+    },
+    "tests/suite.json": {
+      "filePath": "tests/suite.json",
+      "contentHash": "3289712e06e65c412118d0360e8e922dcb44bd1e2edc54d1a0da963e0fde0312",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 7,
+      "hasStructuralAnalysis": false
+    },
+    "ui/ai.slint": {
+      "filePath": "ui/ai.slint",
+      "contentHash": "1b6b2a1e181d9242ab28fe66a975e9260c2307721f5086e8512d1853a797f5f5",
+      "functions": [],
+      "classes": [],
+      "imports": [],
+      "exports": [],
+      "totalLines": 661,
+      "hasStructuralAnalysis": false
+    }
+  }
+}

@@ -6,7 +6,7 @@ It is an early plugin, built partly to find what the plugin interface was still 
 
 **Plugins → AI Settings…** chooses the server. [How to use it](use-cases.md) walks through it.
 
-![The AI tab: a short explanation of what to ask, the server in use, a box to type a question and a Send button](images/ai-tab.png)
+![The AI tab before the first question: the empty conversation, the box to type in with the send and clear buttons, and the reminder that AI can make mistakes](images/ai-tab.png)
 
 ## Language models, in a few words
 
