@@ -4,6 +4,14 @@ All notable changes to the AI plugin. The format follows [Keep a Changelog](http
 
 ## [Unreleased]
 
+### Changed
+
+- **OxiGuitar's SDK v0.29.3** (from v0.29.0). The README and the manual's Requirements say OxiGuitar 0.29 or later, without the notes on what older releases of the plugin needed; the Cargo.toml comments no longer tell the SDK's history. Dependencies updated in Cargo.lock.
+- Screenshots retaken in the dark theme, with the current window: the AI Settings window in the README and the manual.
+- Screenshots retaken in the dark theme, with the current window: the AI tab.
+- The README's and the manual's pictures of a conversation, in the dark theme (the manual's now its own file, ai-chat.png, instead of reusing the empty AI tab's).
+- Fewer needless copies: clones the compiler doesn't need, and conversions that only cloned, are gone; the settings' comment no longer speaks of older versions.
+
 ### Security
 
 - **serde_json 1.0.157** (RUSTSEC-2026-0649, RUSTSEC-2026-0650): a JSON value from untrusted input could overflow the stack, and a `RawValue` read from a map skipped validation.
