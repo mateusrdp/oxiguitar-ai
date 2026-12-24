@@ -1,7 +1,7 @@
 [package]
 name = "oxiguitar-ai-plugin"
 description = "The OxiGuitar AI plugin: a chat with a language model, local or hosted, that reads and writes the score and runs OxiGuitar's tools."
-version = "0.6.2"
+version = "1.0.0"
 edition = "2024"
 # Rust from rustup, raised only when something needs it (CONTRIBUTING.md).
 rust-version = "1.99"
@@ -23,7 +23,7 @@ oxp = []
 # The SDK, from OxiGuitar's repository at the tag of its newest release
 # (the plugin interface manifest.json asks for). Nothing of OxiGuitar's is
 # on crates.io.
-oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
+oxiguitar-plugin = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
 serde = { version = "1", features = ["derive"] }
 # The local time each message of the chat shows: the standard library has
 # no time zones, and jiff reads the system's (chrono is flagged unmaintained
@@ -42,8 +42,8 @@ html2text = "0.17"
 [dev-dependencies]
 # The contract suite (tests/contract.rs) runs the built .oxp file through
 # OxiGuitar's own plugin host.
-oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
-oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v0.29.3" }
+oxiguitar-plugin-test = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
+oxiguitar-host = { git = "https://github.com/mateusrdp/oxiguitar", tag = "v1.0.0" }
 
 # Plugins deny `unsafe` rather than forbid it: `export_plugin!` allows it on
 # the two attributes it generates, and nowhere else.

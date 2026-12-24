@@ -1,6 +1,6 @@
 # The AI plugin: design
 
-mateusrdp/oxiguitar#227, as a proof of concept (Mateus, 20 Nov 2026): a plugin that talks to a language model, reads and writes the score, runs OxiGuitar's tools and answers the user, in a chat tab of its own with a settings window. Its other purpose is to find what the plugin interface still lacks before v1.0 freezes it; what it found became interface 1.14 (mateusrdp/oxiguitar#323).
+mateusrdp/oxiguitar#227, as a proof of concept (Mateus, 20 Nov 2026): a plugin that talks to a language model, reads and writes the score, runs OxiGuitar's tools and answers the user, in a chat tab of its own with a settings window. Its other purpose is to find what the plugin interface still lacks before v1.0 freezes it (mateusrdp/oxiguitar#323).
 
 ## Decided by Mateus (20 Nov 2026)
 
@@ -9,7 +9,7 @@ mateusrdp/oxiguitar#227, as a proof of concept (Mateus, 20 Nov 2026): a plugin t
 - **Privacy**: a server on this computer is used at once; one anywhere else only once the user allows it, asked in the chat, naming the server. The packages don't suggest the plugin.
 - **The Flatpak** has no network: documented (`flatpak override --share=network`), the app's manifest unchanged.
 - **The model may also run tools**, OxiGuitar's and other plugins' ("automate tasks and procedures"), and select bars; not File's entries (files stay the user's).
-- **The core owns nothing of the plugin.** No chat widget, text box or hidden field in the core: the plugin drew its own on surfaces (interface 1.14) until plugins could bring their own UI; since interface 1.16 (mateusrdp/oxiguitar#346) the chat and the settings are views of its own Slint file, `ui/ai.slint`, with Slint's text boxes.
+- **The core owns nothing of the plugin.** No chat widget, text box or hidden field in the core: the chat and the settings are views of its own Slint file, `ui/ai.slint`, with Slint's text boxes (mateusrdp/oxiguitar#346).
 - One answer's changes are **one undoable change**; no preview to accept.
 - **The key in `settings.json`** at this stage (no keyring); **the chat in memory only** (not saved with the score).
 - HTTP: anything pure Rust and reliable. ureq 3 with rustls; rustls's cryptography is ring, the mature provider (it holds C and assembly: the pure-Rust providers, rustls-rustcrypto and graviola, are marked experimental or young). Mozilla's roots built in (webpki-roots), so nothing depends on the system's certificates. A server on this computer is plain HTTP and needs none of it.
@@ -45,7 +45,7 @@ The issue: the assistant answers where things are and how to do them, in OxiGuit
 
 Decided by Mateus (6 Dec 2026): manuals are read **online**, from where each package's manifest says its manual is; every repository declares it.
 
-- OxiGuitar 0.29 (interface 3.3, mateusrdp/oxiguitar#405) gives the manifest a `manual` key and plugins `Host::packages`: OxiGuitar first, then every plugin in use, each with its description, homepage and manual. `Editor::packages` is the tools' side.
+- OxiGuitar (mateusrdp/oxiguitar#405) gives the manifest a `manual` key and plugins `Host::packages`: OxiGuitar first, then every plugin in use, each with its description, homepage and manual. `Editor::packages` is the tools' side.
 - `manuals.rs`: a manual is read in one request, from mdBook's `print.html` beside its address (every chapter on one page; our manuals are all mdBook books) or, when that isn't there, from the address itself. html2text (on html5ever) turns the HTML into lines; a line starting with `#` is a heading unless it is in a code block. The sections are kept in the `Library` in `Shared` for the session; a manual that couldn't be read is tried again next time.
 - Tools: `manuals` lists the packages; `read_manual` gives the contents, the five sections best matching a search (each cut to 1500 characters), or one section whole (cut at 12,000). The search counts whole words starting with each word asked for, three-letter words and longer, a word in a title thrice.
 - The instructions tell the model to look things up rather than guess, to give the manual's address, and, for a package without a manual, to say it doesn't know and send the user to its developers.
