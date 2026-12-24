@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- OxiGuitar 0.29 or later (plugin interface 3.3). See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
+- OxiGuitar 1.0 or later. See [the OxiGuitar manual](https://mateusrdp.github.io/oxiguitar/).
 - A language model server, on your computer or hosted.
 - Windows, macOS or Linux.
 
